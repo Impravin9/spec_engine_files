@@ -83,7 +83,7 @@ class DocuRenderer:
                 d.rectangle([0, y, W, y + 4], fill=tuple(int(a + (b - a) * k) for a, b in zip(top, bot)))
             d.polygon([(0, H), (0, H * .65), (W * .3, H * .5), (W * .6, H * .66), (W, H * .55), (W, H)], fill=(30, 45, 60))
         d = ImageDraw.Draw(im)
-        cast = [c for c in s.get("characters") or [] if c] or [s.get("subject") or "Protagonist"]
+        cast = [c for c in s.get("characters") or [] if c]
         for k, name in enumerate(cast[:3]):
             h = int(hashlib.md5(name.encode()).hexdigest(), 16)
             cx, base, r = int(W * (.5 + (k - (min(3, len(cast)) - 1) / 2) * .19)), int(H * .82), int(H * .06)
