@@ -164,9 +164,21 @@ function drawArchive(s,t,p,seed,shotSeed){
  const radar=visual==="radar"||/radar|search|tracking/.test(tx);
  const arche=String(s.archetype||"medium");
  let heroX=W*.29,heroY=H*.43,heroW=W*.43,heroH=H*.48,insetX=W*.76,insetY=H*.38;
- if(arche==="wide"){heroX=W*.36;heroY=H*.47;heroW=W*.62;heroH=H*.62;insetX=W*.82;insetY=H*.22;}
- else if(arche==="object"||arche==="close"){heroX=W*.40;heroY=H*.46;heroW=W*.58;heroH=H*.64;insetX=W*.80;insetY=H*.22;}
- else if(arche==="concept"){heroX=W*.25;heroY=H*.47;heroW=W*.38;heroH=H*.48;insetX=W*.75;insetY=H*.47;}
+ const layouts={
+  aircraft:[.37,.43,.57,.55,.81,.25], ship:[.34,.56,.62,.40,.79,.27],
+  satellite:[.48,.43,.42,.54,.78,.62], radar:[.50,.46,.48,.56,.79,.26],
+  map_route:[.50,.52,.62,.58,.19,.29], document:[.43,.49,.48,.62,.79,.27],
+  machine:[.34,.47,.57,.56,.80,.28], medical:[.34,.50,.46,.60,.77,.30],
+  nature:[.28,.49,.53,.58,.78,.25], architecture:[.42,.50,.60,.62,.19,.26],
+  battle:[.50,.53,.64,.56,.82,.26], science:[.42,.46,.51,.60,.80,.28],
+  portrait:[.38,.48,.47,.62,.80,.28], seascape:[.50,.54,.64,.44,.80,.25],
+  landscape:[.42,.50,.56,.56,.80,.26]
+ };
+ const L=layouts[visual]||layouts.landscape;
+ [heroX,heroY,heroW,heroH,insetX,insetY]=[W*L[0],H*L[1],W*L[2],H*L[3],W*L[4],H*L[5]];
+ if(arche==="wide"){heroW=Math.min(W*.7,heroW*1.12);heroH=Math.min(H*.68,heroH*1.08)}
+ else if(arche==="object"||arche==="close"){heroW=Math.min(W*.68,heroW*1.12);heroH=Math.min(H*.7,heroH*1.12)}
+ else if(arche==="concept"){heroW*=.82;heroH*=.86}
  archiveCard(heroX,heroY,heroW,heroH,shotSeed,-.035);archiveCard(insetX,insetY,arche==="wide"?W*.22:W*.29,arche==="wide"?H*.27:H*.37,shotSeed+3,.045);
  archiveTape(W*.19,H*.18,W*.12,-.12);archiveTape(W*.82,H*.17,W*.1,.08);
  if(plane){archivePlane(heroX,heroY+H*.01,arche==="close"||arche==="object"?W*.0018:W*.00142,t);archiveRoute(p)}
