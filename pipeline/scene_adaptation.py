@@ -11,15 +11,15 @@ import re
 from typing import Any
 
 _RULES = (
-    ("split_comparison", "compare", (r"\\b(?:whereas|while|unlike|compared with|compared to|versus|vs\\.?|on the other hand|in contrast)\\b",)),
-    ("animated_chart", "quantify", (r"\\b(?:increased|increases|increasing|grew|growth|declined|decreased|fell|rose|doubled|tripled|percent|percentage|rate|ratio|reached)\\b",)),
-    ("historical_timeline", "sequence", (r"\\b(?:in \\d{3,4}|by \\d{3,4}|before|after|years later|decades later|eventually|over time|first|next|finally)\\b",)),
-    ("document_zoom", "evidence", (r"\\b(?:document|documents|report|study|letter|record|records|law|treaty|declaration|evidence|archive|file|testimony|according to)\\b",)),
-    ("concept_flow", "explain", (r"\\b(?:because|therefore|causes?|caused|leads? to|result(?:ed)? in|as a result|process|system|mechanism|works by|which means)\\b",)),
-    ("kinetic_quote", "quote", (r"[\\\"“][^\\\"”]{10,}[\\\"”]",)),
-    ("ken_burns_visual", "humanize", (r"\\b(?:family|mother|father|child|children|worker|workers|farmer|people|person|woman|women|man|men|crowd|villagers|citizens|soldier|soldiers|survivor)\\b",)),
-    ("ken_burns_visual", "establish", (r"\\b(?:city|village|forest|mountain|river|ocean|country|landscape|capital|coast|desert|island|factory|school|hospital)\\b",)),
-    ("concept_flow", "reveal", (r"\\b(?:hidden|beneath|inside|revealed|exposed|discovered|uncovered|secret|underneath)\\b",)),
+    ("split_comparison", "compare", (r"\b(?:whereas|while|unlike|compared with|compared to|versus|vs\.?|on the other hand|in contrast)\b",)),
+    ("animated_chart", "quantify", (r"\b(?:increased|increases|increasing|grew|growth|declined|decreased|fell|rose|doubled|tripled|percent|percentage|rate|ratio|reached)\b",)),
+    ("historical_timeline", "sequence", (r"\b(?:in \d{3,4}|by \d{3,4}|before|after|years later|decades later|eventually|over time|first|next|finally)\b",)),
+    ("document_zoom", "evidence", (r"\b(?:document|documents|report|study|letter|record|records|law|treaty|declaration|evidence|archive|file|testimony|according to)\b",)),
+    ("concept_flow", "explain", (r"\b(?:because|therefore|causes?|caused|leads? to|result(?:ed)? in|as a result|process|system|mechanism|works by|which means)\b",)),
+    ("kinetic_quote", "quote", (r"[\\"“][^\\"”]{10,}[\\"”]",)),
+    ("ken_burns_visual", "humanize", (r"\b(?:family|mother|father|child|children|worker|workers|farmer|people|person|woman|women|man|men|crowd|villagers|citizens|soldier|soldiers|survivor)\b",)),
+    ("ken_burns_visual", "establish", (r"\b(?:city|village|forest|mountain|river|ocean|country|landscape|capital|coast|desert|island|factory|school|hospital)\b",)),
+    ("concept_flow", "reveal", (r"\b(?:hidden|beneath|inside|revealed|exposed|discovered|uncovered|secret|underneath)\b",)),
 )
 
 _COMPILED = [(arch, intent, tuple(re.compile(p, re.I) for p in pats)) for arch, intent, pats in _RULES]
