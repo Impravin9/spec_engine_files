@@ -20,6 +20,8 @@ python cinema.py myscript.txt out.mp4 --style cinematic --look cinematic --cinem
 The browser renderer searches the previous `spec_engine_files_fixed` project for an existing Playwright package and reuses the same user-level Chromium cache. You can also set `PLAYWRIGHT_MODULES` to the existing `node_modules\\playwright` folder; no duplicate install is needed. If no Playwright install exists, install it once as shown above. Without Node/Chromium, use `--renderer pillow`. Without `edge-tts` or internet, narration falls back to Windows System.Speech when available.
 `--style animation|lego|realistic` are compatibility shims that render through the cinematic engine.
 
+**Visual-generation boundary:** the browser renderer currently draws original procedural Canvas illustrations; it does not execute the saved image prompts or generate a new AI still for every shot. This branch makes semantic direction drive those procedural scenes. True per-shot neural still generation is a separate, much slower local-model backend and is not silently claimed here.
+
 
 ## Editor-Hub style (default cinematic look)
 
