@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from pipeline.split75 import generate_missing_art, load_scenes, render_plates
+from pipeline.split75 import _model_snapshot, generate_missing_art, load_scenes, render_plates
 from pipeline.director import build_shots
 
 
@@ -96,6 +96,21 @@ class Split75Tests(unittest.TestCase):
             story_shots = [shot for shot in shots if shot["kind"] == "story"]
             self.assertEqual(len(story_shots), 1)
             self.assertEqual(story_shots[0]["plate"], str(plate))
+
+    def test_model_snapshot_resolves_huggingface_cache_and_explicit_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "hub"
+            snapshot = cache / "models--example--model" / "snapshots" / "abc123"
+            snapshot.mkdir(parents=True)
+            (snapshot / "model_index.json").write_text("{}", encoding="utf-8")
+
+            by_model_id, discovered_cache = _model_snapshot("example/model", cache)
+            self.assertEqual(by_model_id, str(snapshot.resolve()))
+            self.assertEqual(discovered_cache, cache.resolve())
+
+            by_path, explicit_cache = _model_snapshot(str(snapshot), Path(tmp) / "unused")
+            self.assertEqual(by_path, str(snapshot.resolve()))
+            self.assertEqual(explicit_cache, cache.resolve())
 
     def test_auto_generation_loads_pipeline_once_and_caches_each_scene(self):
         import sys
