@@ -40,7 +40,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prompt-only", action="store_true",
                         help="Generate a prompt file for external LLM planning; do not render.")
     parser.add_argument("--fast", action="store_true", help="Use the LEGO renderer's faster quality setting.")
-    parser.add_argument("--look", choices=("canva", "classic", "cinematic", "archive"), default="archive", help="Cinematic visual look.")
+    parser.add_argument("--look", choices=("canva", "classic", "cinematic", "archive"), default="cinematic", help="Cinematic visual look.")
     parser.add_argument("--renderer", choices=("browser", "pillow"), default="browser", help="Deterministic browser frame renderer for cinematic mode; pillow keeps the legacy renderer.")
     parser.add_argument("--neural-images", action="store_true",
                         help="Generate original scene keyframes with local Stable Diffusion + Intel OpenVINO (use --renderer pillow).")
