@@ -6,7 +6,7 @@ from pathlib import Path
 
 FPS_DEFAULT = 30
 _CLAUSE = re.compile(r"(?<=[,;:\u2014\u2013])\s+|(?<=[.!?])\s+")
-_META = ("characters", "location", "time_of_day", "emotion", "action", "tag")
+_META = ("characters", "location", "time_of_day", "emotion", "action", "tag", "visual_subject", "visual_objects", "visual_action", "visual_location", "visual_archetype", "visual_mode", "visual_description")
 _CAP = re.compile(r"\b[A-Z][a-z]+(?:\s[A-Z][a-z]+)*\b|\b(?:1[0-9]{3}|20[0-9]{2})\b")
 _CAM = {"wide": ("wide", [1.0, 1.04], [0.01, 0]), "medium": ("medium", [1.0, 1.05], [-0.01, 0]),
         "object": ("medium", [1.0, 1.04], [0, 0]), "concept": ("medium", [1.0, 1.03], [0, 0]),
@@ -72,14 +72,14 @@ def build_shots(segs, bible, title, roles, media_dir, arch, theme_seed):
         base = {"id": len(shots), "parent": -1, "seg": None, "text": "", "archetype": "concept", "kind": "story",
                 "layout": "story", "characters": [], "subject": chars[0] if chars else "Protagonist", "cast_role": "",
                 "location": "landscape", "time_of_day": "day", "emotion": "curiosity", "action": "observe", "tag": "",
-                "label": "", "shot_type": "medium", "camera": {"zoom": [1.0, 1.04], "pan": [0, 0]}, "plate": None,
+                "label": "", "shot_type": "medium", "camera": {"zoom": [1.0, 1.04], "pan": [0, 0]}, "plate": None,\n                "visual_subject": "", "visual_objects": [], "visual_action": "", "visual_location": "",\n                "visual_mode": "story", "visual_description": "",
                 "duration": 2.5}
         base.update(k)
         shots.append(base)
 
     add(kind="hook", characters=chars[:1], duration=2.5)           # "?" question slide with the protagonist
     for i, seg in enumerate(segs):
-        a = arch[i % len(arch)] if arch else "wide"
+        a = seg.get("visual_archetype") or (arch[i % len(arch)] if arch else "wide")
         shot_type, zoom, pan = _CAM.get(a, _CAM["medium"])
         cast = [c for c in (seg.get("characters") or []) if c]
         subject = cast[0] if cast else (chars[0] if chars else "Protagonist")
@@ -87,7 +87,7 @@ def build_shots(segs, bible, title, roles, media_dir, arch, theme_seed):
         add(parent=seg["parent"], seg=i, text=seg["text"], archetype=a, characters=cast, subject=subject,
             cast_role=(roles or {}).get(subject, ""), location=seg.get("location") or "landscape",
             time_of_day=seg.get("time_of_day") or "day", emotion=seg.get("emotion") or "determined",
-            action=seg.get("action") or "observe", tag=seg.get("tag") or "", label=_label(seg["text"], known, seen),
+            action=seg.get("action") or "observe", tag=seg.get("tag") or "", label=_label(seg["text"], known, seen),\n            visual_subject=seg.get("visual_subject", ""), visual_objects=seg.get("visual_objects", []),\n            visual_action=seg.get("visual_action", ""), visual_location=seg.get("visual_location", ""),\n            visual_mode=seg.get("visual_mode", "story"), visual_description=seg.get("visual_description", ""),
             shot_type=shot_type, camera={"zoom": zoom, "pan": pan},
             plate=str(plate) if plate and plate.is_file() else None, duration=_estimate(seg["text"]))
     add(kind="timeline", parent=-2, duration=4.0)                   # "so what" era timeline
