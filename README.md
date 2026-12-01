@@ -1,5 +1,38 @@
 # AI-Cinema-Engine
 
+## Standalone Spec Engine runtime (Windows)
+
+This repository is the primary project. Its Spec Engine, script-specific master spec,
+cast fingerprints, and visual stage remain the central architecture. The cinematic
+runtime is connected through small support modules under `core/` and `pipeline/`;
+it is not a copy of the source engine repository.
+
+Install the Python dependencies and the local Chromium browser once:
+
+```powershell
+python -m pip install -r requirements-cinema.txt
+python -m playwright install chromium
+winget install Gyan.FFmpeg
+```
+
+Open a new terminal after installing FFmpeg, then run a short preview:
+
+```powershell
+python cinema.py myscript.txt spec_preview.mp4 --style cinematic --renderer browser --cinematic-res preview --max-scenes 3 --silent --nomusic --spec
+```
+
+For a full 720p render with narration:
+
+```powershell
+python cinema.py myscript.txt spec_video.mp4 --style cinematic --renderer browser --cinematic-res 720p --spec
+```
+
+The browser renderer uses the local Canvas stage in `web_renderer/stage.js`.
+It writes production data and the master spec under `cinema_work/`. FFmpeg is
+required for MP4 encoding. Playwright/Chromium runs locally; no paid generation API
+is used by this rendering path.
+
+
 A Python-based hybrid cinema pipeline with an offline procedural animation backend by default, plus separate LEGO and legacy realistic documentary renderers.
 
 ## Current architecture
