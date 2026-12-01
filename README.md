@@ -257,3 +257,18 @@ python -m pipeline.spec_engine myscript.txt --out spec_out --no-register        
 - Output per run: `cinema_work/<script>_<id>/spec.json` and `master_spec.md` (style lock + a prompt block per character).
 - Cast names come from the story stage. List characters in `plan.json` (`"characters": [{"name": "..."}]`) for better coverage.
 - Cast styles are drawn by the fast browser renderer only. Grow the engine by editing the tables (eras, regions, roles, first names), not code.
+
+
+## Scene-specific visual art direction (new)
+
+The cinematic director now creates a narration-grounded visual subject for each short beat instead of relying on a fixed wide/medium/object/concept cycle. It distinguishes aircraft, ships, routes/maps, satellites, documents, machines, medical artefacts, nature, architecture, battles, science and person-led moments. The archive Canvas renderer changes composition according to that subject; maps/routes and radar overlays are used only when the narration calls for them, rather than being stamped across every scene.
+
+Characters are optional per beat. A named character is shown only when the current narration describes a visible person-led action or reaction; object, location, process and concept shots explicitly omit people and mascots. Pronoun continuity is retained only when the next beat actually refers to the previous character.
+
+The director also enforces a hard maximum of four seconds per visual beat after narration retiming. Longer audio-aligned beats are split into separately rendered visual shots. These are original local Canvas illustrations; no paid image/video-generation service or external image download is required.
+
+Run the focused regression tests:
+
+```powershell
+python -m unittest tests.test_scene_art_direction -v
+```
