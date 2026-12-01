@@ -15,6 +15,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-tts", action="store_true"); ap.add_argument("--voice", default="en-US-AndrewMultilingualNeural")
     ap.add_argument("--rate", default="+0%"); ap.add_argument("--workdir"); ap.add_argument("--nomusic", action="store_true")
     ap.add_argument("--musicvol", type=float, default=.12); ap.add_argument("--media", default="media")
+    ap.add_argument("--split75", action="store_true", help="Compose 75% story art + 25% concept cards and use them as scene plates.")
+    ap.add_argument("--split75-art", default="art", help="Source art folder containing scene_NNN images for --split75.")
     ap.add_argument("--seed", type=int, help="Fix theme_seed (default: random per run)")
     ap.add_argument("--look", choices=("canva", "classic", "cinematic", "archive"), default="archive"); ap.add_argument("--whisper-model", default="base"); ap.add_argument("--history", help="history.json path")
     ap.add_argument("--neural-images", action="store_true", help="Generate scene keyframes with local Stable Diffusion + Intel OpenVINO.")
@@ -34,7 +36,8 @@ def main(argv=None) -> int:
             seed=a.seed, whisper_model=a.whisper_model, history=a.history, look=a.look,
             neural_images=a.neural_images, neural_cache_dir=a.neural_cache, neural_model=a.neural_model,
             neural_device=a.neural_device, neural_steps=a.neural_steps, model_cache_dir=a.model_cache, renderer=a.renderer,
-            spec=a.spec, spec_registry=a.spec_registry, captions=a.captions, watermark=a.watermark)
+            spec=a.spec, spec_registry=a.spec_registry, captions=a.captions, watermark=a.watermark,
+            split75=a.split75, split75_art=a.split75_art)
     except (RuntimeError, ValueError, FileNotFoundError) as exc:
         print(f"[cinematic] ERROR: {exc}", file=sys.stderr)
         return 2
