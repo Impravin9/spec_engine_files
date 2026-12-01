@@ -21,6 +21,8 @@ on:
       - ".github/workflows/split75-visual-evidence.yml"
   pull_request:
     paths:
+      - "pipeline/script_parser.py"
+      - "animation_renderer.py"
       - "pipeline/split75.py"
       - "split75.py"
       - "pipeline/orchestrator.py"
@@ -35,7 +37,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: split75-${{ github.ref }}
+  group: split75-15scene-audit-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
