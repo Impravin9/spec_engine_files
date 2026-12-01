@@ -29,7 +29,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         voice="en-US-AndrewMultilingualNeural", rate="+0%", workdir=None, nomusic=False, musicvol=.35,
         media="media", seed=None, whisper_model="base", history=None, look="archive", log=print,
         neural_images=False, neural_cache_dir=None, neural_model="echarlaix/stable-diffusion-v1-5-openvino",
-        neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None, split75=False, split75_art=None, split75_steps=4):
+        neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None, split75=False, split75_art=None, split75_steps=12):
     if renderer not in ("browser", "pillow"):
         raise ValueError("Renderer must be browser or pillow.")
     if renderer == "browser" and look not in ("cinematic", "archive"):
