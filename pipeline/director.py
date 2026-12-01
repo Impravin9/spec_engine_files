@@ -89,7 +89,10 @@ def build_shots(segs, bible, title, roles, media_dir, arch, theme_seed):
         add(parent=seg["parent"], seg=i, text=seg["text"], archetype=a, characters=cast, subject=subject,
             cast_role=(roles or {}).get(subject, ""), location=seg.get("location") or "landscape",
             time_of_day=seg.get("time_of_day") or "day", emotion=seg.get("emotion") or "determined",
-            action=seg.get("action") or "observe", tag=seg.get("tag") or "", label=_label(seg["text"], known, seen),\n            visual_subject=seg.get("visual_subject", ""), visual_objects=seg.get("visual_objects", []),\n            visual_action=seg.get("visual_action", ""), visual_location=seg.get("visual_location", ""),\n            visual_mode=seg.get("visual_mode", "story"), visual_description=seg.get("visual_description", ""),
+            action=seg.get("action") or "observe", tag=seg.get("tag") or "", label=_label(seg["text"], known, seen),
+            visual_subject=seg.get("visual_subject", ""), visual_objects=seg.get("visual_objects", []),
+            visual_action=seg.get("visual_action", ""), visual_location=seg.get("visual_location", ""),
+            visual_mode=seg.get("visual_mode", "story"), visual_description=seg.get("visual_description", ""),
             shot_type=shot_type, camera={"zoom": zoom, "pan": pan},
             plate=str(plate) if plate and plate.is_file() else None, duration=_estimate(seg["text"]))
     add(kind="timeline", parent=-2, duration=4.0)                   # "so what" era timeline
