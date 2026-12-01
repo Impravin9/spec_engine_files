@@ -58,6 +58,9 @@ jobs:
       - name: Run compositor tests
         run: python -m unittest discover -s tests -p "test_split75.py" -v
 
+      - name: Compile Python entry points and changed modules
+        run: python -m compileall -q cinema.py cinematic_pipeline.py split75.py pipeline
+
       - name: Check browser renderer JavaScript
         shell: pwsh
         run: |
