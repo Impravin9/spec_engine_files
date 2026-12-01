@@ -433,7 +433,7 @@ def render_plates(scenes: Iterable[Any], art_dir: str | Path = "art",
                   out_dir: str | Path = "media", width: int = 1280, height: int = 720,
                   log=print, generate_missing: bool = True,
                   model: str = "echarlaix/stable-diffusion-v1-5-openvino",
-                  device: str = "CPU", steps: int = 4,
+                  device: str = "CPU", steps: int = 12,
                   model_cache_dir: str | Path = "models/huggingface") -> list[Path]:
     """Generate missing art locally, then render one composite plate per scene."""
     if width < 128 or height < 96:
