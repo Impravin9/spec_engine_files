@@ -1,0 +1,68 @@
+name: Split75 visual evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pipeline/split75.py"
+      - "split75.py"
+      - "pipeline/orchestrator.py"
+      - "pipeline/director.py"
+      - "pipeline/browser_renderer.py"
+      - "web_renderer/render.js"
+      - "web_renderer/stage.js"
+      - "tests/test_split75.py"
+      - "tools/split75_demo.py"
+      - ".github/workflows/split75-visual-evidence.yml"
+  pull_request:
+    paths:
+      - "pipeline/split75.py"
+      - "split75.py"
+      - "pipeline/orchestrator.py"
+      - "pipeline/director.py"
+      - "pipeline/browser_renderer.py"
+      - "web_renderer/render.js"
+      - "web_renderer/stage.js"
+      - "tests/test_split75.py"
+      - "tools/split75_demo.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  split75:
+    name: Test compositor and publish preview plates
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install image dependency
+        run: python -m pip install --upgrade Pillow
+
+      - name: Run compositor tests
+        run: python -m unittest discover -s tests -p "test_split75.py" -v
+
+      - name: Check browser renderer JavaScript
+        shell: pwsh
+        run: |
+          node --check web_renderer/stage.js
+          node --check web_renderer/render.js
+
+      - name: Generate visual evidence
+        run: python tools/split75_demo.py --out split75-evidence
+
+      - name: Publish rendered plates for direct review
+        uses: actions/upload-artifact@v4
+        with:
+          name: split75-visual-evidence-${{ github.run_number }}
+          path: split75-evidence/
+          if-no-files-found: error
+          retention-days: 30
