@@ -2,6 +2,13 @@
 // Editor-Hub-style doodle stage: deterministic, frame-index driven (no Date.now / requestAnimationFrame / Math.random).
 const canvas=document.getElementById("stage"),ctx=canvas.getContext("2d",{alpha:false});
 let shots=[],W=1280,H=720,FPS=30,production="";
+const plateImages=new Map();
+window.registerPlate=async(key,source)=>{
+ const img=new Image();
+ img.src=source;
+ await img.decode();
+ plateImages.set(String(key),img);
+};
 const INK="#111",CREAM="#f6f0df";
 const clamp=v=>Math.max(0,Math.min(1,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 const hash=s=>{let h=2166136261;for(let i=0;i<String(s).length;i++){h^=String(s).charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -185,7 +192,9 @@ function draw(f){const s=shots.find(v=>f>=v.frame_start&&f<v.frame_start+v.frame
  const cam=s.camera||{},zoom=cam.zoom||[1,1.04],z=zoom[0]+(zoom[1]-zoom[0])*ease(p),pan=cam.pan||[0,0];
  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2+pan[0]*W*(p-.5),-H/2+pan[1]*H*(p-.5));
  const names=(s.characters||[]).filter(Boolean),cast=names.length?names:[s.subject||"Protagonist"];
- if(kind==="timeline"){if(s.visual_style==="archive")archivePaper(bgSeed);drawTimeline(s,t,p);}
+ const plate=s.plate?plateImages.get(String(s.plate)):null;
+ if(plate)ctx.drawImage(plate,0,0,W,H);
+ else if(kind==="timeline"){if(s.visual_style==="archive")archivePaper(bgSeed);drawTimeline(s,t,p);}
  else if(kind==="outro"){if(s.visual_style==="archive")archivePaper(bgSeed);drawOutro(s,t,p);}
  else if(s.visual_style==="archive")drawArchive(s,t,p,bgSeed,shotSeed);
  else if(kind==="hook"){board();serif("?",W*.3,H*.5,H*.8,INK,"center","bold");const id=idFor(s,cast[0]);drawFigure(id,Object.assign({},s,{emotion:"curiosity",action:"observe"}),W*.7,H*.84,1.4,t,0,{pose:"chin"})}
