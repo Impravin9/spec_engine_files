@@ -189,8 +189,10 @@ function drawArchive(s,t,p,seed,shotSeed){
  else {
   const icon=({map_route:"question",document:"book",machine:"gear",medical:"bottle",nature:"leaf",architecture:"house",science:"gear",battle:"flame",portrait:"question",seascape:"ship",landscape:"house"})[visual]||"book";
   if(visual==="map_route") archiveRoute(p);
-  if(visual==="portrait"&&(s.characters||[]).length){drawFigure(idFor(s,s.characters[0]),s,heroX,H*.84,1.55,t,0,{pose:"point"})}
-  else drawIcon(icon,heroX,heroY,Math.min(heroW*.58,heroH*.7),t);
+  if(visual==="portrait"){
+   const person=(s.characters||[]).length?idFor(s,s.characters[0]):character("Narrated person",production);
+   drawFigure(person,s,heroX,H*.84,1.55,t,0,{pose:"point"});
+  } else drawIcon(icon,heroX,heroY,Math.min(heroW*.58,heroH*.7),t);
   if(visual==="document"||visual==="science"||visual==="medical"){
    ctx.save();ctx.translate(insetX,insetY);ctx.rotate(.04);ctx.fillStyle="#e8dfc8";ctx.fillRect(-W*.105,-H*.12,W*.21,H*.24);ctx.strokeStyle="#575448";ctx.strokeRect(-W*.105,-H*.12,W*.21,H*.24);
    for(let q=0;q<5;q++)line(-W*.08,-H*.07+q*H*.028,W*.08,-H*.07+q*H*.028,2,"rgba(57,55,48,.55)");ctx.restore();
