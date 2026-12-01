@@ -77,8 +77,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--source", choices=("auto", "photo", "gen"), default="auto",
                         help="Compatibility setting; realistic still images come only from free, licence-filtered sources.")
     parser.add_argument("--media", default="media", help="Folder containing numbered local scene images.")
-    parser.add_argument("--split75", action="store_true", help="Compose 75% story art + 25% concept cards and use them as cinematic scene plates.")
-    parser.add_argument("--split75-art", default="art", help="Source art folder containing scene_NNN images for --split75.")
+    parser.add_argument("--split75", action="store_true", help="Generate original scene art locally with OpenVINO and compose 75/25 cinematic plates.")
+    parser.add_argument("--split75-art", default="art", help="Folder for generated/reused scene images; leave empty to use art/.")
     parser.add_argument("--split75-steps", type=int, default=4, help="Local OpenVINO inference steps per missing scene image (4-30).")
     parser.add_argument("--video-dir", default="media/videos", help="Folder containing your own licensed moving clips (scene_001.mp4, etc.).")
     parser.add_argument("--music", default="music", help="Folder containing royalty-free music tracks.")
