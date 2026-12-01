@@ -79,25 +79,35 @@ class Split75Tests(unittest.TestCase):
             self.assertEqual(len(scenes), 3)
             self.assertEqual(scenes[2]["text"], "The ship reaches the coast.")
 
-    def test_composite_preserves_art_and_uses_75_25_layout(self):
+    def test_75_25_is_distributed_across_full_frame_scenes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             art, out = root / "art", root / "media"
             art.mkdir()
-            Image.new("RGB", (400, 300), (178, 84, 43)).save(art / "scene_001.png")
-            paths = render_plates(
-                [{"text": "A research vessel crosses the North Atlantic while radar signals appear."}],
-                art, out, width=320, height=180, log=lambda _: None,
-            )
-            self.assertEqual(len(paths), 1)
+            for index, color in ((1, (178, 84, 43)), (2, (43, 84, 178)), (4, (43, 178, 84))):
+                Image.new("RGB", (400, 300), color).save(art / f"scene_{index:03d}.png")
+            scenes = [
+                {"text": "A research vessel crosses the North Atlantic."},
+                {"text": "The crew scans the horizon for ice."},
+                {"text": "Key warning: seven ice messages reached the ship."},
+                {"text": "The lookout spots an iceberg ahead."},
+            ]
+            paths = render_plates(scenes, art, out, width=320, height=180,
+                                  log=lambda _: None, generate_missing=False)
+            self.assertEqual(len(paths), 4)
+            self.assertTrue(all(Image.open(path).size == (320, 180) for path in paths))
+            # Scene 3 is a full-frame explainer; the other three are full-frame artwork.
             with Image.open(paths[0]) as frame:
-                self.assertEqual(frame.size, (320, 180))
-                left = frame.getpixel((60, 90))
-                right = frame.getpixel((280, 90))
-                self.assertLess(abs(left[0] - 178) + abs(left[1] - 84) + abs(left[2] - 43), 35)
-                self.assertGreater(sum(abs(left[i] - right[i]) for i in range(3)), 80)
-            self.assertTrue((art / "prompts.txt").is_file())
-            self.assertIn("scene_001", (art / "prompts.txt").read_text(encoding="utf-8"))
+                self.assertEqual(frame.getpixel((20, 90)), (178, 84, 43))
+                self.assertEqual(frame.getpixel((300, 90)), (178, 84, 43))
+            with Image.open(paths[2]) as explainer:
+                self.assertGreater(len(explainer.getcolors(320 * 180) or []), 10)
+                self.assertNotEqual(explainer.getpixel((20, 90)), (178, 84, 43))
+            with Image.open(paths[3]) as frame:
+                self.assertEqual(frame.getpixel((160, 90)), (43, 178, 84))
+            prompts = (art / "prompts.txt").read_text(encoding="utf-8")
+            self.assertIn("full-frame explanatory concept card", prompts)
+            self.assertIn("full-frame AI story illustration", prompts)
 
     def test_placeholder_is_only_used_when_auto_generation_is_disabled(self):
         with tempfile.TemporaryDirectory() as tmp:
