@@ -102,7 +102,7 @@ jobs:
           python-version: "3.13"
 
       - name: Verify the cached OpenVINO model
-        shell: pwsh
+        shell: powershell
         run: |
           python -c "from optimum.intel import OVStableDiffusionPipeline; import openvino"
           if ($LASTEXITCODE -ne 0) { throw "OpenVINO dependencies are missing from the local runner Python environment." }
@@ -112,6 +112,7 @@ jobs:
           "MODEL_CACHE=$modelCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Generate original scene images and 75/25 plates
+        shell: powershell
         run: python tools/split75_openvino_smoke.py --model-cache "$env:MODEL_CACHE" --device CPU --steps 12 --max-scenes 15 --script myscript.txt --out split75-openvino-evidence
 
       - name: Publish actual OpenVINO-generated images for review
