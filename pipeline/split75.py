@@ -302,11 +302,10 @@ def _scene_prompt(text: str, tokenizer: Any | None = None) -> str:
     """Build a concise image-first prompt within Stable Diffusion 1.5's 77-token limit."""
     clean = re.sub(r"\s+", " ", text).strip()
     prefix = (
-        "Detailed full-color cinematic documentary illustration, hand-painted 2.5D realism, "
-        "clear recognizable main subject, richly detailed environment, natural dramatic lighting, "
-        "balanced natural colors, crisp subject separation and atmospheric depth. Scene: "
+        "Full-color cinematic 2.5D documentary illustration, clear main subject, "
+        "detailed setting, rich texture, natural dramatic light. Scene: "
     )
-    suffix = ". Full-color image with visible scene details. No text, lettering, logos, or watermark."
+    suffix = ". No text, labels, logos, or watermark."
 
     # CLIP in Stable Diffusion 1.5 accepts at most 77 tokens, including special
     # tokens. Trim the narration by token count instead of letting CLIP silently
