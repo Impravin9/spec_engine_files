@@ -84,12 +84,16 @@ def build_shots(segs, bible, title, roles, media_dir, arch, theme_seed):
         cast = [c for c in (seg.get("characters") or []) if c]
         subject = cast[0] if cast else (chars[0] if chars else "Protagonist")
         plate = Path(media_dir) / f"scene_{seg['parent'] + 1:03d}.jpg" if media_dir else None
+        visual_fields = {k: seg[k] for k in (
+            "visual_subject", "visual_objects", "visual_action", "visual_location",
+            "visual_archetype", "visual_mode", "visual_description"
+        ) if k in seg}
         add(parent=seg["parent"], seg=i, text=seg["text"], archetype=a, characters=cast, subject=subject,
             cast_role=(roles or {}).get(subject, ""), location=seg.get("location") or "landscape",
             time_of_day=seg.get("time_of_day") or "day", emotion=seg.get("emotion") or "determined",
             action=seg.get("action") or "observe", tag=seg.get("tag") or "", label=_label(seg["text"], known, seen),
             shot_type=shot_type, camera={"zoom": zoom, "pan": pan},
-            plate=str(plate) if plate and plate.is_file() else None, duration=_estimate(seg["text"]))
+            plate=str(plate) if plate and plate.is_file() else None, duration=_estimate(seg["text"]), **visual_fields)
     add(kind="timeline", parent=-2, duration=4.0)                   # "so what" era timeline
     add(kind="outro", parent=-3, duration=6.0)                      # click-video + subscribe/bell outro
     fs = 0
