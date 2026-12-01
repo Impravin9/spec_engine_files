@@ -45,15 +45,41 @@ class DocuRenderer:
         img = None
         if s.get("plate") and Path(s["plate"]).is_file():
             img = Image.open(s["plate"]).convert("RGB")
-        elif self.neural and s.get("archetype") in ("establish", "reveal"):
+        elif self.neural and s.get("kind", "story") == "story":
+            # Generate an original plate for every distinct narrated beat. The old
+            # establish/reveal gate never matched the director's wide/medium/object/
+            # concept/close archetypes, so neural generation was effectively disabled.
             img = self._generate(s)
         self._img[s["id"]] = img.resize((self.W, self.H)) if img else None
         return self._img[s["id"]]
 
     def _generate(self, s):
         self.cache.mkdir(parents=True, exist_ok=True)
-        prompt = f"cinematic illustration, {s['text']}, {s.get('location', '')}, {s.get('time_of_day', '')}, no text"
-        f = self.cache / (hashlib.sha1(f"{prompt}|{self.steps}".encode()).hexdigest()[:16] + ".png")
+        narration = " ".join(str(s.get("text") or "").split())
+        visual_type = str(s.get("visual_type") or "landscape").replace("_", " ")
+        direction = " ".join(str(s.get("visual_direction") or "").split())
+        location = str(s.get("location") or "").replace("_", " ")
+        mood = str(s.get("emotion") or "documentary")
+        # Narration is the factual anchor; direction supplies composition, not new facts.
+        prompt = (
+            "Create one original, richly detailed 16:9 archival documentary illustration. "
+            f"Exact visual subject: {visual_type}. Scene direction: {direction}. "
+            f"Depict this specific narrated moment accurately: {narration}. "
+            f"Setting: {location}. Atmosphere: {mood}. "
+            "Distinct scene composition, strong foreground midground and background, "
+            "period-appropriate materials, carefully researched-looking visual details, "
+            "painterly editorial illustration, cinematic natural lighting, subtle aged-paper palette. "
+            "No collage template, no repeated evidence-card layout, no infographic, "
+            "no labels, no lettering, no captions, no watermark."
+        )
+        negative = (
+            "text, letters, words, watermark, logo, generic infographic, scrapbook frame, "
+            "repeated template, unrelated objects, invented people, extra limbs, blurry, low detail"
+        )
+        cache_key = hashlib.sha1(
+            f"{prompt}|{negative}|{self.model}|{self.steps}".encode("utf-8")
+        ).hexdigest()[:20]
+        f = self.cache / f"{cache_key}.png"
         if f.exists():
             return Image.open(f).convert("RGB")
         try:
@@ -62,12 +88,20 @@ class DocuRenderer:
                 self._pipe = OVStableDiffusionPipeline.from_pretrained(self.model, cache_dir=self.mcache, compile=False)
                 self._pipe.to(self.device); self._pipe.reshape(batch_size=1, height=512, width=512, num_images_per_prompt=1)
                 self._pipe.compile()
-            img = self._pipe(prompt, height=512, width=512, num_inference_steps=self.steps).images[0]
+            img = self._pipe(
+                prompt, negative_prompt=negative, height=512, width=512,
+                num_inference_steps=self.steps,
+            ).images[0]
             img.save(f)
+            self.log(f"[pillow] generated scene artwork: {s.get('id')} / {visual_type}")
             return img
         except Exception as exc:
-            self.log(f"[pillow] neural keyframe skipped ({type(exc).__name__}: {exc})")
-            return None
+            raise RuntimeError(
+                "Local neural artwork generation failed for shot "
+                f"{s.get('id')} ({visual_type}): {type(exc).__name__}: {exc}. "
+                "No generic fallback was substituted. Check requirements-neural.txt, "
+                "the model cache, and the selected OpenVINO device."
+            ) from exc
 
     def frame(self, f):
         s = next((v for v in self.shots if v["frame_start"] <= f < v["frame_start"] + v["frames"]), self.shots[-1])
