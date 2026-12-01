@@ -77,6 +77,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--source", choices=("auto", "photo", "gen"), default="auto",
                         help="Compatibility setting; realistic still images come only from free, licence-filtered sources.")
     parser.add_argument("--media", default="media", help="Folder containing numbered local scene images.")
+    parser.add_argument("--split75", action="store_true", help="Compose 75% story art + 25% concept cards and use them as cinematic scene plates.")
+    parser.add_argument("--split75-art", default="art", help="Source art folder containing scene_NNN images for --split75.")
     parser.add_argument("--video-dir", default="media/videos", help="Folder containing your own licensed moving clips (scene_001.mp4, etc.).")
     parser.add_argument("--music", default="music", help="Folder containing royalty-free music tracks.")
     parser.add_argument("--cache", default="cache", help="Visual/audio cache directory.")
@@ -106,6 +108,10 @@ def require_file(path: str, label: str) -> Path:
 
 
 def build_renderer_args(args: argparse.Namespace) -> tuple[str, list[str]]:
+    if args.split75 and args.style != "cinematic":
+        raise ValueError("--split75 is available with --style cinematic.")
+    if args.neural_images and args.split75:
+        raise ValueError("--split75 cannot be combined with --neural-images.")
     if args.neural_images and args.style != "cinematic":
         raise ValueError("--neural-images is available with --style cinematic.")
     if args.neural_images and args.look == "canva":
@@ -148,7 +154,10 @@ def build_renderer_args(args: argparse.Namespace) -> tuple[str, list[str]]:
             command += ["--plan", str(Path(args.plan).expanduser().resolve())]
         if args.max_scenes is not None:
             command += ["--max-scenes", str(args.max_scenes)]
-        command += ["--look", args.look, "--renderer", args.renderer, "--musicvol", str(args.musicvol)]
+        command += ["--look", args.look, "--renderer", args.renderer, "--musicvol", str(args.musicvol),
+                    "--media", args.media]
+        if args.split75:
+            command += ["--split75", "--split75-art", args.split75_art]
         if args.silent:
             command.append("--silent")
         if args.nomusic:
