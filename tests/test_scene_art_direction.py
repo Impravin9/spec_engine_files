@@ -16,8 +16,8 @@ class SceneArtDirectionTests(unittest.TestCase):
 
     def test_pronoun_keeps_character_when_scene_is_person_led(self):
         scenes, _ = analyze([
-            {"text": "Captain Amelia Earhart entered the hangar."},
-            {"text": "She examined the damaged engine."},
+            {"text": "Captain Amelia Earhart walked into the hangar."},
+            {"text": "She looked at the damaged engine."},
         ])
         self.assertTrue(scenes[1]["characters"])
 
@@ -39,5 +39,5 @@ class SceneArtDirectionTests(unittest.TestCase):
         self.assertEqual(result[-1]["frame_start"] + result[-1]["frames"], 276)
 
 
-if __unit__ == "__main__":
+if __name__ == "__main__":
     unittest.main()
