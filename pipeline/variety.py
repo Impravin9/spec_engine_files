@@ -33,14 +33,18 @@ def new_theme(hist_path, seed=None) -> dict:
 
 
 def assign_archetypes(texts, rng, prev=None) -> list:
-    """Editor-Hub rhythm: wide, medium acting, object close-up, concept slide; sometimes a face close-up."""
-    out, k = [], rng.randrange(4)
+    """Content-independent framing variety without a visibly repeating four-shot cycle."""
+    choices = ("wide", "medium", "object", "concept", "close")
+    out = []
+    last = None
     for _ in texts:
-        a = _CYCLE[k % 4]
-        if a in ("object", "concept") and rng.random() < .25:
-            a = rng.choice(("medium", "close"))
-        out.append(a)
-        k += 1
+        pool = [a for a in choices if a != last]
+        # Avoid overusing face framing; close also means an artefact detail when no cast exists.
+        weights = [1.0, 1.5, 1.6, 1.25, .65]
+        weighted = [a for a in pool for _ in range(max(1, int(weights[choices.index(a)] * 4)))]
+        pick = rng.choice(weighted)
+        out.append(pick)
+        last = pick
     return out
 
 
