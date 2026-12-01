@@ -70,5 +70,8 @@ def visual_direction(text: str, visual_type: str, archetype: str, has_character:
     framing = {"wide": "wide cinematic composition", "medium": "balanced editorial composition",
                "object": "macro close-up of the key artefact", "concept": "symbolic visual metaphor",
                "close": "tight detail crop"}.get(archetype, "cinematic composition")
-    people = "include only the explicitly named/active person" if has_character else "no people, no human silhouettes, no mascot"
+    if visual_type == "portrait":
+        people = "draw the explicitly named person" if has_character else "draw one historically appropriate generic person because the narration describes a person-led moment"
+    else:
+        people = "no people, no human silhouettes, no mascot"
     return f"{subject}; {framing}; {people}; visual subject: {str(text or '').strip()}"
