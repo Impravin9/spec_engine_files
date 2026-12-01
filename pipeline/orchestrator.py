@@ -29,7 +29,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         voice="en-US-AndrewMultilingualNeural", rate="+0%", workdir=None, nomusic=False, musicvol=.35,
         media="media", seed=None, whisper_model="base", history=None, look="archive", log=print,
         neural_images=False, neural_cache_dir=None, neural_model="echarlaix/stable-diffusion-v1-5-openvino",
-        neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None, split75=False, split75_art="art", split75_steps=4):
+        neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None, split75=False, split75_art=None, split75_steps=4):
     if renderer not in ("browser", "pillow"):
         raise ValueError("Renderer must be browser or pillow.")
     if renderer == "browser" and look not in ("cinematic", "archive"):
@@ -86,8 +86,12 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         from .split75 import render_plates
 
         split_dir = (wd / "split75_plates").resolve()
+        source_art_dir = (
+            Path(split75_art).expanduser().resolve()
+            if split75_art else (wd / "split75_source_art").resolve()
+        )
         render_plates(
-            scenes, split75_art, split_dir, W, H, log=log,
+            scenes, source_art_dir, split_dir, W, H, log=log,
             model=neural_model, device=neural_device, steps=split75_steps,
             model_cache_dir=model_cache_dir,
         )
