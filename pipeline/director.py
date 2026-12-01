@@ -73,7 +73,8 @@ def build_shots(segs, bible, title, roles, media_dir, arch, theme_seed):
                 "layout": "story", "characters": [], "subject": chars[0] if chars else "Protagonist", "cast_role": "",
                 "location": "landscape", "time_of_day": "day", "emotion": "curiosity", "action": "observe", "tag": "",
                 "label": "", "shot_type": "medium", "camera": {"zoom": [1.0, 1.04], "pan": [0, 0]}, "plate": None,
-                "visual_subject": "", "visual_objects": [], "visual_action": "", "visual_location": "",\n                "visual_mode": "story", "visual_description": "",
+                "visual_subject": "", "visual_objects": [], "visual_action": "", "visual_location": "",
+                "visual_mode": "story", "visual_description": "",
                 "duration": 2.5}
         base.update(k)
         shots.append(base)
