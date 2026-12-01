@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import subprocess
 import wave
@@ -52,30 +53,61 @@ def probe_duration(clip) -> float:
         return 0.0
 
 
-def narrate(scenes, wd, voice, rate, log=print) -> dict:
-    """Return {scene_index: clip_path}. Any TTS problem degrades to silence, never to a crash."""
+def _sapi(text, clip):
+    """Offline Windows voice (System.Speech) -> wav. Returns True on success."""
+    if os.name != "nt":
+        return False
+    tmp = Path(str(clip) + ".txt")
+    tmp.write_text(text, encoding="utf-8")
+    ps = ("Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+          "$s.SetOutputToWaveFile($env:TTS_OUT); $s.Speak([IO.File]::ReadAllText($env:TTS_IN,[Text.Encoding]::UTF8)); $s.Dispose()")
     try:
-        import asyncio
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps], timeout=120, capture_output=True,
+                       env={**os.environ, "TTS_OUT": str(clip), "TTS_IN": str(tmp)})
+    except (OSError, subprocess.SubprocessError):
+        return False
+    finally:
+        tmp.unlink(missing_ok=True)
+    return clip.exists() and clip.stat().st_size > 0
+
+
+def narrate(scenes, wd, voice, rate, log=print) -> dict:
+    """Return {scene_index: clip_path}. edge-tts (with timeout) -> offline Windows voice -> silence; never hangs/crashes."""
+    import asyncio
+    timeout = float(os.environ.get("CINEMA_TTS_TIMEOUT", "40"))
+    try:
         import edge_tts
     except ImportError:
-        log("[audio] edge-tts not installed (pip install edge-tts); continuing without narration")
-        return {}
-    clips, failed = {}, False
+        edge_tts = None
+        log("[audio] edge-tts not installed (pip install -U edge-tts); trying offline voice")
+
+    async def _save(text, clip):
+        await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=rate).save(str(clip)), timeout)
+
+    clips, use_edge, warned = {}, edge_tts is not None, False
     for i, sc in enumerate(scenes):
         text = str(sc.get("text", "")).strip()
         if not text:
             continue
-        clip = Path(wd) / f"narr_{i:03d}_{hashlib.sha1((voice + rate + text).encode()).hexdigest()[:8]}.mp3"
-        if not (clip.exists() and clip.stat().st_size > 0):
+        key = hashlib.sha1((voice + rate + text).encode()).hexdigest()[:8]
+        mp3, wav = Path(wd) / f"narr_{i:03d}_{key}.mp3", Path(wd) / f"narr_{i:03d}_{key}.wav"
+        hit = next((c for c in (mp3, wav) if c.exists() and c.stat().st_size > 0), None)
+        if not hit and use_edge:
             try:
-                asyncio.run(edge_tts.Communicate(text, voice, rate=rate).save(str(clip)))
-            except Exception as exc:
-                if not failed:
-                    log(f"[audio] narration unavailable ({type(exc).__name__}: {exc}); continuing silent")
-                failed = True
-                clip.unlink(missing_ok=True)
-                continue
-        clips[i] = clip
+                asyncio.run(_save(text, mp3))
+                hit = mp3
+            except (Exception, asyncio.CancelledError) as exc:
+                mp3.unlink(missing_ok=True)
+                use_edge = False
+                log(f"[audio] edge-tts unavailable ({type(exc).__name__}); switching to offline voice")
+        if not hit and _sapi(text, wav):
+            hit = wav
+        if hit:
+            clips[i] = hit
+            log(f"[audio] narration {len(clips)}/{len(scenes)}")
+        elif not warned:
+            warned = True
+            log("[audio] no narration voice available; continuing silent (music only)")
     return clips
 
 
@@ -107,7 +139,7 @@ def make_sfx(path, total, shots):
     rng = n.random.RandomState(7)
     last = None
     for s in shots:
-        if s["parent"] == last:
+        if s["parent"] == last or s["parent"] < 0 and s.get("kind") != "hook":
             continue
         last = s["parent"]
         a = int(s["start"] * SR)
@@ -121,16 +153,16 @@ def make_sfx(path, total, shots):
 
 def mix(out, total, music, sfx, narr, musicvol, ffmpeg):
     ins = ["-i", music, "-i", sfx]
-    flt = [f"[0:a]volume={musicvol}[m]", "[1:a]volume=0.6[s]"]
+    flt = [f"[0:a]volume={musicvol}[m]", "[1:a]volume=0.35[s]"]
     labels = ["[m]", "[s]"]
     for k, (clip, at) in enumerate(narr):
         ins += ["-i", clip]
         ms = max(0, int(at * 1000))
         flt.append(f"[{k + 2}:a]aformat=sample_rates={SR}:channel_layouts=mono,adelay={ms}|{ms}[n{k}]")
         labels.append(f"[n{k}]")
-    flt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,alimiter=limit=0.95[o]")
+    flt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,loudnorm=I=-23:TP=-2:LRA=7,alimiter=limit=0.95[o]")
     _run([ffmpeg, "-y", *ins, "-filter_complex", ";".join(flt), "-map", "[o]", "-t", f"{total:.3f}",
-          "-ar", SR, "-ac", "1", out])
+          "-ar", SR, "-ac", "2", out])
 
 
 def _ts(x):
@@ -140,13 +172,13 @@ def _ts(x):
 
 def write_srt(path, shots):
     rows = [f"{i}\n{_ts(s['start'])} --> {_ts(s['start'] + s['duration'])}\n{s['text']}\n"
-            for i, s in enumerate(shots, 1)]
+            for i, s in enumerate([x for x in shots if x.get("text")], 1)]
     Path(path).write_text("\n".join(rows), encoding="utf-8")
 
 
 def assemble(video, mixed, srt, out, ffmpeg):
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    has_srt = Path(srt).is_file() and Path(srt).stat().st_size > 0
+    has_srt = bool(srt) and Path(srt).is_file() and Path(srt).stat().st_size > 0
     cmd = [ffmpeg, "-y", "-i", video, "-i", mixed] + (["-i", srt] if has_srt else [])
     cmd += ["-map", "0:v", "-map", "1:a"] + (["-map", "2:0", "-c:s", "mov_text"] if has_srt else [])
     cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out]

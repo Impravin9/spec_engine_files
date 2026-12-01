@@ -7,10 +7,10 @@ import random
 import shutil
 from pathlib import Path
 
-from . import audio, audio_sync, compliance, director, story, variety
+from . import audio, audio_sync, compliance, director, prompts, story, variety
 from .docu import DocuRenderer
 
-RES = {"preview": (640, 360, 12), "540p": (960, 540, 24), "720p": (1280, 720, 24), "1080p": (1920, 1080, 24)}
+RES = {"preview": (640, 360, 15), "540p": (960, 540, 30), "720p": (1280, 720, 30), "1080p": (1920, 1072, 30)}
 
 
 def _load(script, plan_path):
@@ -29,7 +29,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         voice="en-US-AndrewMultilingualNeural", rate="+0%", workdir=None, nomusic=False, musicvol=.35,
         media="media", seed=None, whisper_model="base", history=None, look="cinematic", log=print,
         neural_images=False, neural_cache_dir=None, neural_model="echarlaix/stable-diffusion-v1-5-openvino",
-        neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None):
+        neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None):
     if renderer not in ("browser", "pillow"):
         raise ValueError("Renderer must be browser or pillow.")
     if renderer == "browser" and look != "cinematic":
@@ -40,6 +40,8 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         raise ValueError("--neural-images requires --look cinematic or --look classic; Canva rendering is unchanged.")
     if neural_images and renderer == "browser":
         raise ValueError("--neural-images currently uses the legacy Pillow renderer. Add --renderer pillow to keep local Stable Diffusion keyframes enabled.")
+    if watermark and not Path(watermark).is_file():
+        raise ValueError(f"Watermark image not found: {watermark}")
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise RuntimeError("FFmpeg is required (https://ffmpeg.org). Install it and retry.")
@@ -111,9 +113,13 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         shots = spec_engine.attach(shots, spec_doc)
         (wd / "spec.json").write_text(json.dumps(spec_doc, indent=2, ensure_ascii=False), encoding="utf-8")
         (wd / "master_spec.md").write_text(spec_engine.render_markdown(spec_doc), encoding="utf-8")
+        pr = prompts.build(spec_doc, shots)
+        (wd / "shot_prompts.json").write_text(json.dumps(pr, indent=2, ensure_ascii=False), encoding="utf-8")
+        (wd / "shot_prompts.md").write_text(prompts.render_markdown(pr), encoding="utf-8")
         log(f"[cinematic] spec: {spec_doc['era']}/{spec_doc['region']}/{spec_doc['mood']}, {len(spec_doc['cast'])} cast styles -> {wd / 'spec.json'}")
         if renderer != "browser":
             log("[cinematic] note: cast styles are drawn by the browser renderer only")
+    shots = [{**s, "captions": bool(captions)} for s in shots]
     total = (shots[-1]["frame_start"] + shots[-1]["frames"]) / fps
     (wd / "shotplan.json").write_text(json.dumps({"title": title, "production_id": production_id,
         "fps": fps, "resolution": [W, H], "theme": theme, "shots": shots}, indent=2, default=str), encoding="utf-8")
@@ -142,7 +148,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
     if renderer == "browser":
         from .browser_renderer import render_video
         render_video(wd / "shotplan.json", video, ffmpeg=ffmpeg, width=W, height=H,
-                     output_width=output_size[0], output_height=output_size[1], fps=fps, log=log)
+                     output_width=output_size[0], output_height=output_size[1], fps=fps, log=log, watermark=watermark)
     elif Rcls is DocuRenderer:
         Rcls(
             rplan, W, H, fps, output_size=output_size,
@@ -152,10 +158,11 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
             neural_device=neural_device,
             neural_steps=neural_steps,
             model_cache_dir=model_cache_dir,
+            watermark=watermark,
             log=log,
         ).render(str(video), ffmpeg, log)
     else:
-        Rcls(rplan, W, H, fps, output_size=output_size).render(str(video), ffmpeg, log)
+        Rcls(rplan, W, H, fps, output_size=output_size, watermark=watermark).render(str(video), ffmpeg, log)
 
     log("[cinematic] 5/7 audio")
     synth.result()  # music/sfx were generated during the render
@@ -167,8 +174,9 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
 
     log("[cinematic] 6/7 final assembly")
     srt = wd / "captions.srt"
-    audio.write_srt(srt, shots)
-    audio.assemble(video, mixed, srt, out, ffmpeg)
+    if captions:
+        audio.write_srt(srt, shots)
+    audio.assemble(video, mixed, srt if captions else None, out, ffmpeg)
 
     log("[cinematic] 7/7 history log")
     variety.record_run(hist_path, theme, shots)

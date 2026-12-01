@@ -6,7 +6,8 @@ import json
 import random
 from pathlib import Path
 
-ARCHETYPES = ("establish", "approach", "close", "drift", "reveal", "pullback")
+ARCHETYPES = ("wide", "medium", "object", "concept", "close")
+_CYCLE = ("wide", "medium", "object", "concept")
 PALETTES = ("amber-teal", "ink-crimson", "moss-sand", "slate-gold", "plum-peach", "ocean-ivory")
 FONTS = ("serif", "grotesk", "mono-serif", "humanist")
 TEXTURES = ("grain", "paper", "dust", "none")
@@ -32,11 +33,14 @@ def new_theme(hist_path, seed=None) -> dict:
 
 
 def assign_archetypes(texts, rng, prev=None) -> list:
-    out, last = [], (prev[-1] if prev else None)
+    """Editor-Hub rhythm: wide, medium acting, object close-up, concept slide; sometimes a face close-up."""
+    out, k = [], rng.randrange(4)
     for _ in texts:
-        pool = [a for a in ARCHETYPES if a != last]
-        last = rng.choice(pool)
-        out.append(last)
+        a = _CYCLE[k % 4]
+        if a in ("object", "concept") and rng.random() < .25:
+            a = rng.choice(("medium", "close"))
+        out.append(a)
+        k += 1
     return out
 
 

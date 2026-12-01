@@ -14,8 +14,13 @@ const fs = require("fs"), path = require("path"), { pathToFileURL } = require("u
   await page.goto(pathToFileURL(path.join(__dirname, "index.html")).href);
   await page.evaluate(([s, W, H, F, id]) => window.initializeStage(s, W, H, F, id),
     [data.shots, +w, +h, +fps, data.production_id]);
-  const ff = spawn(ffmpeg, ["-y", "-f", "image2pipe", "-c:v", "png", "-framerate", String(fps), "-i", "-",
-    "-vf", `scale=${ow}:${oh}:flags=lanczos`, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+  const wm = process.env.CINEMA_WATERMARK, m = Math.round(+oh * 0.025);
+  const input = ["-y", "-f", "image2pipe", "-c:v", "png", "-framerate", String(fps), "-i", "-"];
+  const filt = wm
+    ? ["-i", wm, "-filter_complex",
+       `[0:v]scale=${ow}:${oh}:flags=lanczos[v];[1:v]scale=-1:${Math.round(+oh * 0.09)}[l];[v][l]overlay=W-w-${m}:H-h-${m}[o]`, "-map", "[o]"]
+    : ["-vf", `scale=${ow}:${oh}:flags=lanczos`];
+  const ff = spawn(ffmpeg, [...input, ...filt, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
     "-pix_fmt", "yuv420p", "-r", String(fps), out], { stdio: ["pipe", "ignore", "inherit"] });
   const done = new Promise((res, rej) => { ff.on("close", c => c ? rej(new Error("ffmpeg exit " + c)) : res()); ff.on("error", rej); });
   done.catch(() => {});

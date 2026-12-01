@@ -17,7 +17,7 @@ def _workers(total: int) -> int:
     return max(1, min(want, cap, max(1, total // 48)))
 
 
-def render_video(shotplan, video, *, ffmpeg, width, height, output_width, output_height, fps, log=print):
+def render_video(shotplan, video, *, ffmpeg, width, height, output_width, output_height, fps, log=print, watermark=None):
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Node.js is required for the browser renderer (https://nodejs.org). Or use --renderer pillow.")
@@ -38,7 +38,8 @@ def render_video(shotplan, video, *, ffmpeg, width, height, output_width, output
             part = tmp / f"part_{k:02d}.mp4"
             cmd = [node, str(WEB / "render.js"), str(shotplan), str(part), str(a), str(b), str(width), str(height),
                    str(output_width), str(output_height), str(fps), ffmpeg]
-            procs.append((part, subprocess.Popen(cmd, cwd=str(WEB))))
+            env = {**os.environ, **({"CINEMA_WATERMARK": str(Path(watermark).resolve())} if watermark else {})}
+            procs.append((part, subprocess.Popen(cmd, cwd=str(WEB), env=env)))
         log(f"[browser] {total} frames on {len(procs)} worker(s)")
         bad = [p.args[2] for _, p in procs if p.wait() != 0]
         if bad:

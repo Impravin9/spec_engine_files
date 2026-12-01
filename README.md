@@ -16,6 +16,16 @@ python cinema.py myscript.txt out.mp4 --style cinematic --cinematic-res preview 
 No Node/Chromium yet? Add `--renderer pillow`. Without `edge-tts` or internet the video is rendered silent (no error).
 `--style animation|lego|realistic` are compatibility shims that render through the cinematic engine.
 
+
+## Editor-Hub style (default cinematic look)
+
+- 30 fps, H.264 + AAC stereo 44.1 kHz, `--cinematic-res 1080p` = 1920x1072; voice-forward mix levelled to about -23 LUFS, quiet music bed, light whoosh SFX.
+- One short idea per shot (1.5-2.8 s): wide, medium acting, object close-up, concept slide (cream whiteboard), occasional face close-up.
+- Doodle characters (round white head, thick outline, dot eyes, no nose, stick limbs, mitten hands) dressed from the per-script spec.
+- Keyword label (serif, top-left) when a new name/place/year is spoken; "?" hook slide; era timeline; subscribe/bell outro.
+- `--watermark logo.png` draws your logo bottom-right on every frame (nothing is drawn without it). `--captions` adds subtitles (off by default).
+- With `--spec`, `cinema_work/<script>_<id>/shot_prompts.md` holds one AI image prompt per shot + character reference prompts + the negative prompt.
+
 ## Current architecture
 
 - `cinema.py`: unified command-line entry point and renderer selection.

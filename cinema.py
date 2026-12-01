@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("out", nargs="?", default="output.mp4", help="Output MP4 path.")
     parser.add_argument("--cinematic-res", choices=("preview", "540p", "720p", "1080p"), default="720p",
                         help="Resolution for --style cinematic (documentary pipeline).")
-    parser.add_argument("--style", choices=("lego", "realistic", "animation", "cinematic"), default="animation",
+    parser.add_argument("--style", choices=("lego", "realistic", "animation", "cinematic"), default="cinematic",
                         help="Rendering backend to use.")
     parser.add_argument("--plan", help="Reuse an existing JSON storyboard plan.")
     parser.add_argument("--provider", choices=("auto", "anthropic", "gemini", "groq", "openrouter", "ollama"),
@@ -55,6 +55,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model-cache", default="models/huggingface",
                         help="Local Hugging Face model download cache.")
     parser.add_argument("--silent", action="store_true", help="Disable narration in either rendering mode.")
+    parser.add_argument("--captions", action="store_true", help="Cinematic mode: draw on-screen captions and add a subtitle track (off by default).")
+    parser.add_argument("--watermark", help="Cinematic mode: PNG logo drawn bottom-right on every frame (none by default).")
     parser.add_argument("--spec", action="store_true", help="Cinematic mode: build a per-script master spec with unique cast styles (browser renderer).")
     parser.add_argument("--spec-registry", help="Cinematic mode: registry file keeping cast looks unique across scripts.")
 
@@ -92,7 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--allow-cards", action="store_true", help="Permit text-card fallback if all visual sources fail.")
     parser.add_argument("--endcard", action="store_true", help="Add an end card in realistic mode.")
     parser.add_argument("--nomusic", action="store_true", help="Disable the generated music bed.")
-    parser.add_argument("--musicvol", type=float, default=0.18, help="Music bed volume.")
+    parser.add_argument("--musicvol", type=float, default=0.12, help="Music bed volume.")
     return parser
 
 
@@ -151,6 +153,10 @@ def build_renderer_args(args: argparse.Namespace) -> tuple[str, list[str]]:
             command.append("--silent")
         if args.nomusic:
             command.append("--nomusic")
+        if args.captions:
+            command.append("--captions")
+        if args.watermark:
+            command += ["--watermark", str(require_file(args.watermark, "Watermark"))]
         if args.spec:
             command.append("--spec")
             if args.spec_registry:

@@ -25,13 +25,17 @@ def _font(size):
 class DocuRenderer:
     def __init__(self, plan, W, H, fps, output_size=None, neural_images=False, neural_cache_dir=None,
                  neural_model="echarlaix/stable-diffusion-v1-5-openvino", neural_device="CPU", neural_steps=16,
-                 model_cache_dir="models/huggingface", log=print):
+                 model_cache_dir="models/huggingface", watermark=None, log=print):
         self.shots, self.W, self.H, self.fps = plan["shots"], W, H, fps
         self.out_size = output_size or (W, H)
         self.neural = neural_images
         self.cache = Path(neural_cache_dir or "cinema_work/neural_assets")
         self.model, self.device, self.steps, self.mcache, self.log = neural_model, neural_device, neural_steps, model_cache_dir, log
         self._pipe = None
+        self.wm = None
+        if watermark:
+            w = Image.open(watermark).convert("RGBA")
+            h = max(8, int(H * .09)); self.wm = w.resize((max(1, int(w.width * h / w.height)), h))
         self._img: dict[int, Image.Image | None] = {}
         self.font, self.small = _font(max(14, H // 28)), _font(max(12, H // 36))
 
@@ -96,6 +100,9 @@ class DocuRenderer:
         d.rectangle([W * .06, H * .78, W * .94, H * .78 + H * .045 * (len(rows[:3]) + .6)], fill=(6, 10, 20))
         for i, row in enumerate(rows[:3]):
             d.text((W * .08, H * .79 + i * H * .045), row, fill=(255, 255, 255), font=self.font)
+        if self.wm:
+            m = int(H * .025)
+            im.paste(self.wm, (W - self.wm.width - m, H - self.wm.height - m), self.wm)
         return im
 
     def render(self, video, ffmpeg, log=print):

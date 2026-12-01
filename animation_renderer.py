@@ -32,7 +32,7 @@ def main(argv=None) -> int:
     ap.add_argument("--seconds", type=float, default=6.0); ap.add_argument("--max-scenes", type=int)
     ap.add_argument("--preview", action="store_true"); ap.add_argument("--silent", action="store_true")
     a = ap.parse_args(argv)
-    print("[animation] Blender backend not bundled; rendering with the cinematic engine instead.", flush=True)
+    print("[animation] Using the cinematic engine (info only, not an error).", flush=True)
     from cinematic_pipeline import main as cine
     cmd = [a.script, a.output, "--resolution", "preview" if a.preview else "720p"]
     if a.plan: cmd += ["--plan", a.plan]

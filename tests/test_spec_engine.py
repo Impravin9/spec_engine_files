@@ -212,6 +212,29 @@ class SpecEngineTests(unittest.TestCase):
         self.assertIn("function character(name,productionId)", src)  # original function untouched
         self.assertIn('Object.assign(character(name||"Protagonist",production),s.cast_style&&', src)
 
+    def test_pacing_is_one_short_idea_per_shot_and_ends_with_timeline_and_outro(self):
+        sc, bible, doc = make(ENGINE, "p1")
+        segs = director.segment(sc)
+        self.assertTrue(all(len(s["text"].split()) <= 9 for s in segs))
+        arch = variety.assign_archetypes([s["text"] for s in segs], random.Random(1))
+        shots = director.build_shots(segs, bible, "T", {}, None, arch, 7)
+        self.assertEqual([s["kind"] for s in (shots[0], shots[-2], shots[-1])], ["hook", "timeline", "outro"])
+        body = [s for s in shots if s["kind"] == "story"]
+        self.assertTrue(all(1.5 <= s["duration"] <= 2.8 for s in body))
+        self.assertEqual(len(director.retime(shots, {0: 3.0}, 30)), len(shots))
+
+    def test_prompts_follow_master_template(self):
+        from pipeline import prompts
+        sc, bible, doc = make(ENGINE, "p1")
+        segs = director.segment(sc)
+        arch = variety.assign_archetypes([s["text"] for s in segs], random.Random(1))
+        shots = spec_engine.attach(director.build_shots(segs, bible, "T", {}, None, arch, 7), doc)
+        pr = prompts.build(doc, shots)
+        self.assertEqual(len(pr["shots"]), len(shots))
+        self.assertTrue(all(p["prompt"].endswith("no text, no logos, no watermark.") for p in pr["shots"]))
+        self.assertEqual({r["name"] for r in pr["references"]}, set(doc["cast"]))
+        self.assertIn("photorealistic", pr["shots"][0]["negative"])
+
 
 if __name__ == "__main__":
     unittest.main()
