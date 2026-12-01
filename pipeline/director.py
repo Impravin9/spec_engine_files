@@ -85,6 +85,11 @@ def build_shots(segs, bible, title, roles, media_dir, arch, theme_seed):
         cast = [c for c in (seg.get("characters") or []) if c]
         subject = cast[0] if cast else ""
         visual_type = classify_visual(seg["text"], cast, seg.get("location"))
+        # A name in the narration is not a visual instruction. Draw a person only
+        # when this beat is genuinely about that person's visible action/reaction.
+        if visual_type != "portrait":
+            cast = []
+            subject = ""
         plate = Path(media_dir) / f"scene_{seg['parent'] + 1:03d}.jpg" if media_dir else None
         add(parent=seg["parent"], seg=i, text=seg["text"], archetype=a, characters=cast, subject=subject,
             visual_type=visual_type, visual_direction=visual_direction(seg["text"], visual_type, a, bool(cast)),
