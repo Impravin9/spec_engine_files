@@ -157,8 +157,8 @@ function drawArchive(s,t,p,seed,shotSeed){
  if(s.kind==="hook"){serif("?",W*.78,H*.3,H*.3,ARCHIVE_RED,"center","bold");}
  ctx.save();ctx.globalAlpha=.42;path([[W*.02,H*.35],[W*.12,H*.22],[W*.24,H*.28],[W*.33,H*.18],[W*.43,H*.3],[W*.4,H*.44],[W*.28,H*.52],[W*.18,H*.46],[W*.08,H*.58]],"#b8b293",false);ctx.restore();
  const tx=String(s.text||"").toLowerCase(),visual=String(s.visual_type||"landscape");
- serif(folio,W*.055,H*.075,H*.034,"#39413c","left","bold");line(W*.05,H*.115,W*.95,H*.115,2,"rgba(48,55,49,.5)");
  const folio=({aircraft:"AVIATION / FLIGHT RECORD",ship:"MARITIME / VESSEL LOG",satellite:"ORBITAL / SIGNAL DOSSIER",radar:"SEARCH / RADAR TRACE",map_route:"GEOGRAPHY / ROUTE MAP",document:"ARCHIVE / PRIMARY SOURCE",machine:"ENGINEERING / MECHANISM",medical:"MEDICAL / SPECIMEN FILE",nature:"NATURAL HISTORY / FIELD PLATE",architecture:"BUILT WORLD / ARCHITECTURE",battle:"CONFLICT / FIELD REPORT",science:"SCIENCE / RESEARCH PLATE",portrait:"PERSONAL HISTORY / PORTRAIT",seascape:"OCEANOGRAPHY / SEA CHART",landscape:"FIELD NOTES / LANDSCAPE"})[visual]||"FIELD NOTES / ILLUSTRATED RECORD";
+ serif(folio,W*.055,H*.075,H*.034,"#39413c","left","bold");line(W*.05,H*.115,W*.95,H*.115,2,"rgba(48,55,49,.5)");
  const plane=visual==="aircraft";
  const ship=visual==="ship";
  const sat=visual==="satellite";
