@@ -53,7 +53,7 @@ For a zero-paid-service workflow, reuse a storyboard with --plan plan.json, or r
 
 ### Local neural cinematic visuals (Stable Diffusion + Intel OpenVINO)
 
-The archive look is composed locally from original Canvas illustrations and layered graphic elements; it does not download third-party photographs. Add original or licensed local assets under `media/` when photographic plates are required.\n\nThe cinematic renderer has an **opt-in local neural image-generation backend**. It uses Stable Diffusion 1.5 exported for Intel OpenVINO, generates one original 512x512 keyframe per eligible hero scene, caches the images, and composites them through the existing camera, grading, overlays, audio and FFmpeg pipeline. The normal renderer remains unchanged unless `--neural-images` is supplied.
+The archive look is composed locally from original Canvas illustrations and layered graphic elements; it does not download third-party photographs. Add original or licensed local assets under `media/` when photographic plates are required.\n\nThe cinematic renderer has an **opt-in local neural image-generation backend**. It uses Stable Diffusion 1.5 exported for Intel OpenVINO and generates a cached original keyframe for each distinct narrated story beat. Prompts include the exact narration, the director's semantic visual subject and scene-specific composition direction. Generation failures stop the render instead of silently substituting a generic scene. This mode currently requires the Pillow renderer; the default browser renderer still uses deterministic Canvas compositions and does not generate AI artwork.
 
 The default model is `echarlaix/stable-diffusion-v1-5-openvino` (CreativeML Open RAIL-M). Its published OpenVINO model files are approximately 4.3 GB. First use requires an internet connection to download the model; subsequent generation runs use the local model cache. See the [model card](https://huggingface.co/echarlaix/stable-diffusion-v1-5-openvino) and [Optimum Intel inference guide](https://huggingface.co/docs/optimum-intel/en/openvino/tutorials/diffusers).
 
@@ -66,13 +66,14 @@ python -m pip install -r requirements-neural.txt
 Start with a short CPU test:
 
 ```powershell
-python cinema.py myscript.txt neural_preview.mp4 --style cinematic --look cinematic --renderer pillow --cinematic-res preview --max-scenes 2 --neural-images --neural-device CPU --neural-steps 12
+python cinema.py myscript.txt neural_preview.mp4 --style cinematic --look archive --renderer pillow --cinematic-res preview --max-scenes 2 --neural-images --neural-device CPU --neural-steps 4
 ```
 
 - Use `--neural-device GPU` only if the Intel graphics driver and OpenVINO GPU plugin work on your machine. CPU is the safe default.
-- `--neural-steps` accepts 4-30. More steps can improve image quality but increase generation time.
+- `--neural-steps` accepts 4-30. Start at 4 for a CPU feasibility test; more steps can improve image quality but increase generation time substantially.
 - Generated images are stored under `cinema_work/neural_assets`; model weights are stored under `models/huggingface`. Neither folder belongs in Git.
-- Existing user-provided scene plates take precedence. Only eligible hero scenes are generated; title cards and remaining graphic layouts keep their existing rendering.
+- Existing user-provided scene plates take precedence. Every story shot without a supplied plate is eligible for original keyframe generation; non-story title/timeline/outro cards remain procedural.
+- The keyframe model currently renders square 512x512 images, so the Pillow renderer crops/fits them to the video frame. This is an image-generation backend, not generated moving video: camera movement and animation remain local post-processing.
 - Prompts use only the current scene narration and its grounded cast/location metadata. Unmentioned military subjects are explicitly discouraged.
 - Stable Diffusion 1.5 is a text-to-image model, not a trained character-identity system. Named characters are included in prompts, but exact face/clothing continuity across different scenes is not guaranteed yet. A later reference-image/img2img stage is needed for stronger character identity persistence.
 - CPU generation on an i5 laptop is slow. Generate a short preview first; the keyframe cache prevents repeat generation when you rerender the same scenes.
