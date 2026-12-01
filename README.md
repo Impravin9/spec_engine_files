@@ -242,7 +242,7 @@ Then run directly, without creating an `art` folder or supplying images:
 python cinema.py myscript.txt output.mp4 --style cinematic --split75 --cinematic-res 720p
 ```
 
-The default is CPU inference at 4 steps to keep generation time down. Increase quality at the cost of time with `--split75-steps 8` or `--split75-steps 12`. The generator resolves a local model snapshot under `models/huggingface`, the standard Hugging Face cache, or the existing `Documents/spec_engine_files_publish/models/huggingface` cache; it runs with local-only loading and never downloads model weights. Source images are cached under `art/scene_NNN.png`, composites and prompts are written under `cinema_work/<script>_<id>/split75_plates/`, and subsequent runs reuse existing scene images. You can optionally supply some of your own plates using `--split75-art path`; only missing numbered scenes are generated.
+The default is CPU inference at 4 steps to keep generation time down. Increase quality at the cost of time with `--split75-steps 8` or `--split75-steps 12`. The generator resolves a local model snapshot under `models/huggingface`, the standard Hugging Face cache, or the existing `Documents/spec_engine_files_publish/models/huggingface` cache; it runs with local-only loading and never downloads model weights. Generated source images are cached under `cinema_work/<script>_<id>/split75_source_art/`, composites and prompts under `cinema_work/<script>_<id>/split75_plates/`, and subsequent runs reuse existing scene images. You can optionally supply some of your own images using `--split75-art path`; only missing numbered scenes are generated.
 
 Standalone generation + composition is also available:
 
