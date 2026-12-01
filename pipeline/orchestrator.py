@@ -97,7 +97,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         if words is None and not _warned:
             _warned.append(1)
             log("[cinematic] word-level sync unavailable, using proportional timing. Reason: "
-                + (audio_sync.LAST_ERROR or "faster-whisper not installed (pip install faster-whisper)"))
+                + (getattr(audio_sync, "LAST_ERROR", None) or "faster-whisper not installed (pip install faster-whisper)"))
         for i, dd in zip(idx, audio_sync.align([segs[i]["text"] for i in idx], words, d + .6)):
             durs[i] = dd
     shots = director.retime(shots, durs, fps)
