@@ -252,6 +252,7 @@ def _missing_art(width: int, height: int, scene_index: int) -> Image.Image:
 
 def _model_snapshot(model: str, model_cache_dir: str | Path) -> tuple[str, Path]:
     """Resolve a cached Hugging Face OpenVINO snapshot without network access."""
+    model_key = "models--" + model.replace("/", "--")
     direct = Path(model).expanduser()
     if direct.is_dir() and (direct / "model_index.json").is_file():
         # If the user supplied a snapshot path, pass its actual HF cache root too.
@@ -261,7 +262,6 @@ def _model_snapshot(model: str, model_cache_dir: str | Path) -> tuple[str, Path]
             cache_root = Path(model_cache_dir).expanduser()
         return str(direct.resolve()), cache_root.resolve()
 
-    model_key = "models--" + model.replace("/", "--")
     roots: list[Path] = [Path(model_cache_dir).expanduser()]
     import os
 
