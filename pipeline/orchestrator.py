@@ -27,14 +27,14 @@ def _load(script, plan_path):
 
 def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, silent=False, tts=True,
         voice="en-US-AndrewMultilingualNeural", rate="+0%", workdir=None, nomusic=False, musicvol=.35,
-        media="media", seed=None, whisper_model="base", history=None, look="cinematic", log=print,
+        media="media", seed=None, whisper_model="base", history=None, look="archive", log=print,
         neural_images=False, neural_cache_dir=None, neural_model="echarlaix/stable-diffusion-v1-5-openvino",
         neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None):
     if renderer not in ("browser", "pillow"):
         raise ValueError("Renderer must be browser or pillow.")
-    if renderer == "browser" and look != "cinematic":
-        raise ValueError("The browser renderer currently supports --look cinematic. Use --renderer pillow for canva/classic looks.")
-    if look not in ("canva", "classic", "cinematic"):
+    if renderer == "browser" and look not in ("cinematic", "archive"):
+        raise ValueError("The browser renderer supports --look archive or cinematic. Use --renderer pillow for canva/classic looks.")
+    if look not in ("canva", "classic", "cinematic", "archive"):
         raise ValueError("Unsupported visual look. Choose canva, classic, or cinematic.")
     if neural_images and look == "canva":
         raise ValueError("--neural-images requires --look cinematic or --look classic; Canva rendering is unchanged.")
@@ -103,7 +103,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         for i, dd in zip(idx, audio_sync.align([segs[i]["text"] for i in idx], words, d + .6)):
             durs[i] = dd
     shots = director.retime(shots, durs, fps)
-    if look == "cinematic":
+    if look in ("cinematic", "archive"):
         from .visual_profiles import apply_cinematic_story_visuals
         shots = apply_cinematic_story_visuals(shots)
         log("[cinematic] visual profile: cinematic story scenes")
@@ -119,7 +119,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         log(f"[cinematic] spec: {spec_doc['era']}/{spec_doc['region']}/{spec_doc['mood']}, {len(spec_doc['cast'])} cast styles -> {wd / 'spec.json'}")
         if renderer != "browser":
             log("[cinematic] note: cast styles are drawn by the browser renderer only")
-    shots = [{**s, "captions": bool(captions)} for s in shots]
+    shots = [{**s, "captions": bool(captions), "visual_style": look} for s in shots]
     total = (shots[-1]["frame_start"] + shots[-1]["frames"]) / fps
     (wd / "shotplan.json").write_text(json.dumps({"title": title, "production_id": production_id,
         "fps": fps, "resolution": [W, H], "theme": theme, "shots": shots}, indent=2, default=str), encoding="utf-8")
