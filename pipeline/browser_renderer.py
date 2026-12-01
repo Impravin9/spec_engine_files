@@ -22,8 +22,7 @@ def render_video(shotplan, video, *, ffmpeg, width, height, output_width, output
     if not node:
         raise RuntimeError("Node.js is required for the browser renderer (https://nodejs.org). Or use --renderer pillow.")
     if not (WEB / "node_modules" / "playwright").is_dir():
-        raise RuntimeError("Browser renderer not installed. Run:\n  npm install --prefix web_renderer\n"
-                           "  npx --prefix web_renderer playwright install chromium")
+        raise RuntimeError("Playwright is not linked into this project. Set PLAYWRIGHT_MODULES to an existing node_modules folder or run npm install --prefix web_renderer.")
     shotplan, video = Path(shotplan).resolve(), Path(video).resolve()
     plan = json.loads(Path(shotplan).read_text(encoding="utf-8"))
     last = plan["shots"][-1]
