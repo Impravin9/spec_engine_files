@@ -79,7 +79,7 @@ def analyze(scenes: list[dict[str, Any]], plan_chars=None) -> tuple[list[dict[st
         # Carry a character across a sentence boundary only when this beat actually
         # uses a personal pronoun. Never populate an object/location/concept shot
         # with the previous scene's cast by default.
-        pronoun = re.search(r"\\b(?:he|she|him|her|his|hers|they|them|their|theirs)\\b", t, re.I)
+        pronoun = re.search(r"\b(?:he|she|him|her|his|hers|they|them|their|theirs)\b", t, re.I)
         cast = here or (list(prev) if prev and pronoun else [])
         if here:
             prev = here
