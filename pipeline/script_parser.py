@@ -14,6 +14,8 @@ _DATE_ONLY = re.compile(
     r"\d{1,2}\s+(?:" + _MONTH_NAMES + r")\s+\d{4}|"
     r"(?:" + _MONTH_NAMES + r")\s+\d{1,2}(?:st|nd|rd|th)?[,]?\s+\d{4}"
     r"\s*[–—-]\s*(?:" + _MONTH_NAMES + r")\s+\d{1,2}(?:st|nd|rd|th)?[,]?\s+\d{4}|"
+    r"\d{1,2}\s+(?:" + _MONTH_NAMES + r")\s+\d{4}"
+    r"\s*[–—-]\s*\d{1,2}\s+(?:" + _MONTH_NAMES + r")\s+\d{4}|"
     r"\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4})\.?$",
     re.I,
 )
