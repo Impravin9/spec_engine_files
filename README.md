@@ -8,18 +8,22 @@ A Python-based hybrid cinema pipeline with an offline procedural animation backe
 ```
 python -m pip install -r requirements-cinematic.txt
 winget install Gyan.FFmpeg
+# If Playwright is already installed in another project, it is reused automatically.
+# Otherwise install it once:
 npm install --prefix web_renderer
 npx --prefix web_renderer playwright install chromium
+# Optional: point to an existing install explicitly:
+# $env:PLAYWRIGHT_MODULES="C:\Users\Pravin\Documents\spec_engine_files\spec_engine_files_fixed\web_renderer\node_modules\playwright"
 python cinema.py myscript.txt out.mp4 --style cinematic --look archive --cinematic-res preview --max-scenes 3 --spec
 ```
 
-No Node/Chromium yet? Add `--renderer pillow`. Without `edge-tts` or internet the video is rendered silent (no error).
+The browser renderer searches the previous `spec_engine_files_fixed` project for an existing Playwright package and reuses the same user-level Chromium cache. You can also set `PLAYWRIGHT_MODULES` to the existing `node_modules\\playwright` folder; no duplicate install is needed. If no Playwright install exists, install it once as shown above. Without Node/Chromium, use `--renderer pillow`. Without `edge-tts` or internet, narration falls back to Windows System.Speech when available.
 `--style animation|lego|realistic` are compatibility shims that render through the cinematic engine.
 
 
 ## Editor-Hub style (default cinematic look)
 
-- 30 fps, H.264 + AAC stereo 44.1 kHz, `--cinematic-res 1080p` = 1920x1072; voice-forward mix levelled to about -23 LUFS, quiet music bed, light whoosh SFX.
+- 30 fps, H.264 + AAC stereo 44.1 kHz, `--cinematic-res 1080p` = 1920x1080; voice-forward mix levelled to about -23 LUFS, quiet music bed, light whoosh SFX.
 - One short idea per shot (1.5-2.8 s): wide, medium acting, object close-up, concept slide (cream whiteboard), occasional face close-up.
 - Archival-documentary collage: aged cartographic paper, layered evidence panels, pinned labels, red route markings, radar/satellite/aircraft/ship diagrams, stamped identifiers and slow camera drift. The original doodle look remains available with `--look cinematic`.
 - Keyword label (serif, top-left) when a new name/place/year is spoken; "?" hook slide; era timeline; subscribe/bell outro.
