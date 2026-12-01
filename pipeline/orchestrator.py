@@ -7,7 +7,7 @@ import random
 import shutil
 from pathlib import Path
 
-from . import audio, audio_sync, compliance, director, story, variety
+from . import audio, audio_sync, compliance, director, scene_adaptation, story, variety
 from .docu import DocuRenderer
 
 RES = {"preview": (640, 360, 12), "540p": (960, 540, 24), "720p": (1280, 720, 24), "1080p": (1920, 1080, 24)}
@@ -71,9 +71,9 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
     segs = director.segment(scenes)
     (wd / "story_bible.json").write_text(json.dumps(bible, indent=2), encoding="utf-8")
 
-    log("[cinematic] 2/7 anti-repetition theme + archetypes")
+    log("[cinematic] 2/7 narrative visual adaptation + anti-repetition theme")
     theme = variety.new_theme(hist_path, seed)
-    arch = variety.assign_archetypes([s["text"] for s in segs], random.Random(theme["seed"]), hist[-1]["archetypes"] if hist else None)
+    segs, arch = scene_adaptation.adapt_scenes(segs)
     log(f"[cinematic] theme_seed={theme['seed']} {theme['palette']}/{theme['fonts']}/{theme['texture']}/{theme['transition']}")
     shots = director.build_shots(segs, bible, title, roles, media if Path(media).is_dir() else None, arch, theme["seed"])
 
