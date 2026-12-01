@@ -10,7 +10,7 @@ import argparse
 import re
 import sys
 
-from pipeline.script_parser import clean
+from pipeline.script_parser import clean, merge_date_context
 
 _SENT = re.compile(r"(?<=[.!?])\s+")
 
@@ -19,6 +19,7 @@ def split_script(raw: str) -> list[dict]:
     """Split a script into scene dicts ({'text': ...}): paragraphs, or ~3-sentence groups."""
     _, body = clean(raw)
     paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+    paras = merge_date_context(paras)
     if len(paras) <= 1:
         sents = [s for s in _SENT.split(" ".join(paras)) if s.strip()]
         paras = [" ".join(sents[i:i + 3]) for i in range(0, len(sents), 3)]
