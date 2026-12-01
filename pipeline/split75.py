@@ -302,10 +302,11 @@ def _scene_prompt(text: str, tokenizer: Any | None = None) -> str:
     """Build a concise image-first prompt within Stable Diffusion 1.5's 77-token limit."""
     clean = re.sub(r"\s+", " ", text).strip()
     prefix = (
-        "Cinematic hand-painted 2.5D documentary illustration, rich period detail, "
-        "natural dramatic lighting, atmospheric depth. Scene: "
+        "Detailed full-color cinematic documentary illustration, hand-painted 2.5D realism, "
+        "clear recognizable main subject, richly detailed environment, natural dramatic lighting, "
+        "balanced natural colors, crisp subject separation and atmospheric depth. Scene: "
     )
-    suffix = ". No text, lettering, logos, or watermark."
+    suffix = ". Full-color image with visible scene details. No text, lettering, logos, or watermark."
 
     # CLIP in Stable Diffusion 1.5 accepts at most 77 tokens, including special
     # tokens. Trim the narration by token count instead of letting CLIP silently
@@ -333,7 +334,7 @@ def generate_missing_art(
     *,
     model: str = "echarlaix/stable-diffusion-v1-5-openvino",
     device: str = "CPU",
-    steps: int = 4,
+    steps: int = 12,
     model_cache_dir: str | Path = "models/huggingface",
     log=print,
 ) -> list[Path]:
@@ -404,8 +405,14 @@ def generate_missing_art(
         try:
             result = pipe(
                 prompt=_scene_prompt(text, getattr(pipe, "tokenizer", None)),
+                negative_prompt=(
+                    "monochrome, sepia-only, brown color wash, muddy colors, "
+                    "plain single-color background, blank frame, blurry, low detail, "
+                    "text, letters, logo, watermark"
+                ),
                 height=512,
                 width=512,
+                guidance_scale=7.5,
                 num_inference_steps=int(steps),
             )
             image = result.images[0].convert("RGB")
@@ -494,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--h", type=int, default=720, help="Output height.")
     parser.add_argument("--model", default="echarlaix/stable-diffusion-v1-5-openvino", help="Local OpenVINO Stable Diffusion model ID or snapshot folder.")
     parser.add_argument("--device", choices=("CPU", "GPU"), default="CPU", help="OpenVINO inference device.")
-    parser.add_argument("--steps", type=int, default=4, help="Inference steps per generated scene image (4-30).")
+    parser.add_argument("--steps", type=int, default=12, help="Inference steps per generated scene image (4-30).")
     parser.add_argument("--model-cache", default="models/huggingface", help="Local Hugging Face model cache root.")
     args = parser.parse_args(argv)
     try:
