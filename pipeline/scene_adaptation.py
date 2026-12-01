@@ -83,7 +83,7 @@ def adapt_scenes(scenes: list[dict[str, Any]], *, max_repeat: int = 1) -> tuple[
         item["visual_archetype"] = chosen
         item["visual_reason"] = reason
         item["visual_beat_index"] = index
-        item["visual_change_required"] = index == 0 or chosen != archetypes[-1]
+        item["visual_change_required"] = index == 0 or chosen != archetypes[-1] or intent != enriched[-1].get("visual_intent")
         enriched.append(item)
         archetypes.append(chosen)
         recent.append(chosen)
