@@ -18,6 +18,7 @@ on:
       - "tests/test_split75.py"
       - "tools/split75_demo.py"
       - "tools/split75_openvino_smoke.py"
+      - "tools/titanic_visual_preview.py"
       - ".github/workflows/split75-visual-evidence.yml"
   pull_request:
     paths:
@@ -111,14 +112,14 @@ jobs:
           if (-not (Test-Path $snapshotRoot)) { throw "The previously cached Stable Diffusion OpenVINO model was not found: $snapshotRoot" }
           "MODEL_CACHE=$modelCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Generate original scene images and 75/25 plates
+      - name: Generate three standalone cinematic Titanic images
         shell: powershell
-        run: python tools/split75_openvino_smoke.py --model-cache "$env:MODEL_CACHE" --device CPU --steps 12 --max-scenes 15 --script myscript.txt --out split75-openvino-evidence
+        run: python tools/titanic_visual_preview.py --model-cache "$env:MODEL_CACHE" --device CPU --steps 20 --out titanic-three-scene-preview
 
-      - name: Publish actual OpenVINO-generated images for review
+      - name: Publish standalone AI-generated scene images
         uses: actions/upload-artifact@v4
         with:
-          name: split75-openvino-ai-images-${{ github.run_number }}
-          path: split75-openvino-evidence/
+          name: titanic-standalone-scene-images-${{ github.run_number }}
+          path: titanic-three-scene-preview/standalone-16x9/
           if-no-files-found: error
           retention-days: 30
