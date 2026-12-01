@@ -45,7 +45,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-neural.txt pillow numpy
       - name: Generate images at each inference step count
-        shell: pwsh
+        shell: powershell
         env:
           MODEL_INPUT: ${{ github.event.inputs.model || 'echarlaix/stable-diffusion-v1-5-openvino' }}
           DEVICE_INPUT: ${{ github.event.inputs.device || 'CPU' }}
