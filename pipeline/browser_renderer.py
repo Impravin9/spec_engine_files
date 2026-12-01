@@ -21,9 +21,30 @@ def render_video(shotplan, video, *, ffmpeg, width, height, output_width, output
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Node.js is required for the browser renderer (https://nodejs.org). Or use --renderer pillow.")
-    if not (WEB / "node_modules" / "playwright").is_dir():
-        raise RuntimeError("Browser renderer not installed. Run:\n  npm install --prefix web_renderer\n"
-                           "  npx --prefix web_renderer playwright install chromium")
+    local_playwright = WEB / "node_modules" / "playwright"
+    env_extra = {}
+    if not local_playwright.is_dir():
+        candidates = [
+            os.environ.get("PLAYWRIGHT_MODULES"),
+            os.environ.get("PLAYWRIGHT_PACKAGE"),
+            str(Path.home() / "Documents" / "spec_engine_files" / "spec_engine_files_fixed" / "web_renderer" / "node_modules" / "playwright"),
+            str(Path.home() / "Documents" / "spec_engine_files" / "node_modules" / "playwright"),
+        ]
+        package = None
+        for candidate in candidates:
+            if not candidate:
+                continue
+            candidate_path = Path(candidate).expanduser()
+            if (candidate_path / "package.json").is_file():
+                package = candidate_path
+                break
+            if (candidate_path / "playwright" / "package.json").is_file():
+                package = candidate_path / "playwright"
+                break
+        if package is None:
+            raise RuntimeError("Playwright package not found. Set PLAYWRIGHT_MODULES to the existing node_modules\\playwright folder; Chromium will be reused from the same Windows user cache.")
+        env_extra["NODE_PATH"] = os.pathsep.join(filter(None, [str(package.parent), os.environ.get("NODE_PATH", "")]))
+        log(f"[browser] reusing Playwright package: {package}")
     shotplan, video = Path(shotplan).resolve(), Path(video).resolve()
     plan = json.loads(Path(shotplan).read_text(encoding="utf-8"))
     last = plan["shots"][-1]
@@ -38,7 +59,7 @@ def render_video(shotplan, video, *, ffmpeg, width, height, output_width, output
             part = tmp / f"part_{k:02d}.mp4"
             cmd = [node, str(WEB / "render.js"), str(shotplan), str(part), str(a), str(b), str(width), str(height),
                    str(output_width), str(output_height), str(fps), ffmpeg]
-            env = {**os.environ, **({"CINEMA_WATERMARK": str(Path(watermark).resolve())} if watermark else {})}
+            env = {**os.environ, **env_extra, **({"CINEMA_WATERMARK": str(Path(watermark).resolve())} if watermark else {})}
             procs.append((part, subprocess.Popen(cmd, cwd=str(WEB), env=env)))
         log(f"[browser] {total} frames on {len(procs)} worker(s)")
         bad = [p.args[2] for _, p in procs if p.wait() != 0]
