@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "pipeline/split75.py"
+      - "pipeline/script_parser.py"
+      - "animation_renderer.py"
       - "split75.py"
       - "pipeline/orchestrator.py"
       - "cinema.py"
@@ -108,7 +110,7 @@ jobs:
           "MODEL_CACHE=$modelCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Generate original scene images and 75/25 plates
-        run: python tools/split75_openvino_smoke.py --model-cache "$env:MODEL_CACHE" --device CPU --steps 4 --out split75-openvino-evidence
+        run: python tools/split75_openvino_smoke.py --model-cache "$env:MODEL_CACHE" --device CPU --steps 12 --max-scenes 15 --script myscript.txt --out split75-openvino-evidence
 
       - name: Publish actual OpenVINO-generated images for review
         uses: actions/upload-artifact@v4
