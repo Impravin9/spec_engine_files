@@ -17,12 +17,28 @@ def transcribe(clip, wd, model="base"):
         return None
     try:
         with _LOCK:
-            if model not in _MODEL:
-                _MODEL[model] = WhisperModel(model, device="cpu", compute_type="int8")
-            m = _MODEL[model]
-            segs, _ = m.transcribe(str(clip), word_timestamps=True)
-            words = [{"word": w.word, "start": w.start, "end": w.end} for s in segs for w in (s.words or [])]
-        return words or None
+            # Older PyAV versions reject the optional metadata_errors keyword.
+            import av
+            original_open = av.open
+            def compatible_open(*args, **kwargs):
+                try:
+                    return original_open(*args, **kwargs)
+                except TypeError as exc:
+                    if "metadata_errors" in kwargs and "metadata_errors" in str(exc):
+                        retry = dict(kwargs)
+                        retry.pop("metadata_errors", None)
+                        return original_open(*args, **retry)
+                    raise
+            av.open = compatible_open
+            try:
+                if model not in _MODEL:
+                    _MODEL[model] = WhisperModel(model, device="cpu", compute_type="int8")
+                m = _MODEL[model]
+                segs, _ = m.transcribe(str(clip), word_timestamps=True)
+                words = [{"word": w.word, "start": w.start, "end": w.end} for s in segs for w in (s.words or [])]
+                return words or None
+            finally:
+                av.open = original_open
     except Exception as exc:  # model download / decode problems must never stop a render
         LAST_ERROR = f"{type(exc).__name__}: {exc}"
         return None
