@@ -28,6 +28,15 @@ class Split75Tests(unittest.TestCase):
             self.assertIn("research vessel", scenes[0]["text"].lower())
             self.assertIn("radar operator", scenes[1]["text"].lower())
 
+    def test_date_range_is_attached_to_following_scene(self):
+        merged = merge_date_context([
+            "10 April 1912 – 15 April 1912.",
+            "The great ocean liner crosses the Atlantic.",
+        ])
+        self.assertEqual(len(merged), 1)
+        self.assertIn("10 April 1912", merged[0])
+        self.assertIn("crosses the Atlantic", merged[0])
+
     def test_date_heading_is_attached_to_following_scene(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "story.txt"
