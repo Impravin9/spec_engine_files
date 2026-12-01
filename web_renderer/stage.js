@@ -159,10 +159,10 @@ function drawArchive(s,t,p,seed,shotSeed){
  const folio=({aircraft:"AVIATION / FLIGHT RECORD",ship:"MARITIME / VESSEL LOG",satellite:"ORBITAL / SIGNAL DOSSIER",radar:"SEARCH / RADAR TRACE",map_route:"GEOGRAPHY / ROUTE MAP",document:"ARCHIVE / PRIMARY SOURCE",machine:"ENGINEERING / MECHANISM",medical:"MEDICAL / SPECIMEN FILE",nature:"NATURAL HISTORY / FIELD PLATE",architecture:"BUILT WORLD / ARCHITECTURE",battle:"CONFLICT / FIELD REPORT",science:"SCIENCE / RESEARCH PLATE",portrait:"PERSONAL HISTORY / PORTRAIT",seascape:"OCEANOGRAPHY / SEA CHART",landscape:"FIELD NOTES / LANDSCAPE"})[visual]||"FIELD NOTES / ILLUSTRATED RECORD";
  serif(folio,W*.055,H*.075,H*.034,"#39413c","left","bold");line(W*.05,H*.115,W*.95,H*.115,2,"rgba(48,55,49,.5)");
  const tx=String(s.text||"").toLowerCase(),visual=String(s.visual_type||"landscape");
- const plane=visual==="aircraft"||/aircraft|plane|flight|boeing|pilot|airport|jet|malaysia airlines/.test(tx);
- const ship=visual==="ship"||/ship|vessel|boat|ocean|sea|liner/.test(tx);
- const sat=visual==="satellite"||/satellite|signal|communication|tracking/.test(tx);
- const radar=visual==="radar"||/radar|search|tracking/.test(tx);
+ const plane=visual==="aircraft";
+ const ship=visual==="ship";
+ const sat=visual==="satellite";
+ const radar=visual==="radar";
  const arche=String(s.archetype||"medium");
  let heroX=W*.29,heroY=H*.43,heroW=W*.43,heroH=H*.48,insetX=W*.76,insetY=H*.38;
  const layouts={
