@@ -32,6 +32,10 @@ on:
       - "tools/split75_demo.py"
   workflow_dispatch:
 
+concurrency:
+  group: split75-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
