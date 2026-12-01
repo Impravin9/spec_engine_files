@@ -1,0 +1,64 @@
+name: OpenVINO visual quality evidence
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Inference steps to compare"
+        required: true
+        default: "4,8,12"
+      device:
+        description: "OpenVINO device"
+        required: true
+        type: choice
+        options: [CPU, GPU]
+        default: CPU
+      model:
+        description: "Local model directory or Hugging Face model ID"
+        required: true
+        default: "echarlaix/stable-diffusion-v1-5-openvino"
+  push:
+    branches: [feature/scene-specific-visual-art-direction]
+    paths:
+      - "pipeline/docu.py"
+      - "tools/visual_quality_check.py"
+      - ".github/workflows/visual-quality.yml"
+      - "requirements-neural.txt"
+permissions:
+  contents: read
+concurrency:
+  group: openvino-visual-quality-\${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  generate-and-publish-evidence:
+    runs-on: [self-hosted, windows, x64]
+    timeout-minutes: 360
+    steps:
+      - name: Check out tested commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install neural dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-neural.txt pillow numpy
+      - name: Generate images at each inference step count
+        shell: pwsh
+        env:
+          MODEL_INPUT: \${{ github.event.inputs.model || 'echarlaix/stable-diffusion-v1-5-openvino' }}
+          DEVICE_INPUT: \${{ github.event.inputs.device || 'CPU' }}
+          STEPS_INPUT: \${{ github.event.inputs.steps || '4,8,12' }}
+        run: |
+          $modelCache = Join-Path $env:USERPROFILE "Documents\spec_engine_files_publish\models\huggingface"
+          if (-not (Test-Path $modelCache)) { $modelCache = "models/huggingface" }
+          python tools/visual_quality_check.py --model "$env:MODEL_INPUT" --device "$env:DEVICE_INPUT" --steps "$env:STEPS_INPUT" --model-cache "$modelCache" --output visual_quality_report
+      - name: Upload generated images and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openvino-visual-quality-\${{ github.run_number }}
+          path: visual_quality_report/
+          if-no-files-found: warn
+          retention-days: 30
