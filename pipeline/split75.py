@@ -250,10 +250,153 @@ def _missing_art(width: int, height: int, scene_index: int) -> Image.Image:
     return im
 
 
+def _model_snapshot(model: str, model_cache_dir: str | Path) -> tuple[str, Path]:
+    """Resolve a cached Hugging Face OpenVINO snapshot without network access."""
+    direct = Path(model).expanduser()
+    if direct.is_dir() and (direct / "model_index.json").is_file():
+        return str(direct.resolve()), Path(model_cache_dir).expanduser()
+
+    model_key = "models--" + model.replace("/", "--")
+    roots: list[Path] = [Path(model_cache_dir).expanduser()]
+    import os
+
+    for env_name in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE"):
+        value = os.environ.get(env_name)
+        if value:
+            roots.append(Path(value).expanduser())
+    hf_home = os.environ.get("HF_HOME")
+    if hf_home:
+        roots.extend((Path(hf_home).expanduser() / "hub", Path(hf_home).expanduser()))
+    roots.extend((
+        Path.home() / ".cache" / "huggingface" / "hub",
+        Path.home() / "Documents" / "spec_engine_files_publish" / "models" / "huggingface",
+    ))
+
+    seen: set[str] = set()
+    for root in roots:
+        key = str(root.resolve()).casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        snapshots = root / model_key / "snapshots"
+        candidates = [
+            folder for folder in snapshots.iterdir()
+            if folder.is_dir() and (folder / "model_index.json").is_file()
+        ] if snapshots.is_dir() else []
+        if candidates:
+            chosen = max(candidates, key=lambda folder: folder.stat().st_mtime)
+            return str(chosen.resolve()), root.resolve()
+
+    # A model ID can still be resolved from the specified cache by Optimum,
+    # but local_files_only below prevents an accidental network download.
+    return model, Path(model_cache_dir).expanduser()
+
+
+def _scene_prompt(text: str) -> str:
+    """Convert narration into an image-first prompt, not a text-card prompt."""
+    clean = re.sub(r"\s+", " ", text).strip()
+    return (
+        "A premium cinematic documentary illustration, original hand-painted "
+        "2.5D storybook realism, immersive wide environmental composition, "
+        "rich physically grounded details, expressive natural lighting, "
+        "layered painterly textures, subtle atmospheric depth, believable "
+        "historical and geographic details where relevant. Depict this exact "
+        f"story moment: {clean[:420]}. No lettering, no captions, no labels, "
+        "no typography, no logos, no watermark."
+    )
+
+
+def generate_missing_art(
+    scenes: Iterable[Any],
+    art_dir: str | Path,
+    *,
+    model: str = "echarlaix/stable-diffusion-v1-5-openvino",
+    device: str = "CPU",
+    steps: int = 4,
+    model_cache_dir: str | Path = "models/huggingface",
+    log=print,
+) -> list[Path]:
+    """Generate missing scene art locally through the cached OpenVINO SD 1.5 model.
+
+    The OpenVINO pipeline is loaded and compiled once per run, then reused for all
+    scenes. Generated source images are cached as art/scene_NNN.png.
+    """
+    if not 4 <= int(steps) <= 30:
+        raise ValueError("Split75 inference steps must be between 4 and 30.")
+    if device not in ("CPU", "GPU"):
+        raise ValueError("OpenVINO device must be CPU or GPU.")
+
+    art_path = Path(art_dir).expanduser()
+    art_path.mkdir(parents=True, exist_ok=True)
+    scene_list = [_scene_text(scene) for scene in scenes]
+    missing = [
+        (index, text) for index, text in enumerate(scene_list, start=1)
+        if text and find_art(art_path, index) is None
+    ]
+    if not missing:
+        return []
+
+    try:
+        from optimum.intel import OVStableDiffusionPipeline
+    except ImportError as exc:
+        raise RuntimeError(
+            "Split75 needs the local OpenVINO generator. Install it with "
+            "python -m pip install -r requirements-neural.txt."
+        ) from exc
+
+    model_source, cache_root = _model_snapshot(model, model_cache_dir)
+    log(f"[split75] loading local OpenVINO model: {model_source}")
+    try:
+        pipe = OVStableDiffusionPipeline.from_pretrained(
+            model_source,
+            export=False,
+            compile=False,
+            local_files_only=True,
+            cache_dir=str(cache_root),
+        )
+        if device != "CPU":
+            pipe.to(device)
+        pipe.reshape(batch_size=1, height=512, width=512, num_images_per_prompt=1)
+        pipe.compile()
+    except Exception as exc:
+        raise RuntimeError(
+            f"Could not prepare the local OpenVINO model ({type(exc).__name__}: {exc}). "
+            "Verify the cached model snapshot and try --split75-device CPU."
+        ) from exc
+
+    generated: list[Path] = []
+    log(f"[split75] generating {len(missing)} original scene images at 512x512, {steps} steps, {device}")
+    for index, text in missing:
+        destination = art_path / f"scene_{index:03d}.png"
+        log(f"[split75] scene {index}/{len(scene_list)}: {text[:105]}")
+        try:
+            result = pipe(
+                prompt=_scene_prompt(text),
+                height=512,
+                width=512,
+                num_inference_steps=int(steps),
+            )
+            image = result.images[0].convert("RGB")
+            temporary = destination.with_name(destination.stem + ".tmp.png")
+            image.save(temporary, format="PNG")
+            temporary.replace(destination)
+            generated.append(destination)
+        except Exception as exc:
+            raise RuntimeError(
+                f"OpenVINO image generation failed for scene {index} "
+                f"({type(exc).__name__}: {exc}). No placeholder was substituted."
+            ) from exc
+    log(f"[split75] generated {len(generated)} original images -> {art_path.resolve()}")
+    return generated
+
+
 def render_plates(scenes: Iterable[Any], art_dir: str | Path = "art",
                   out_dir: str | Path = "media", width: int = 1280, height: int = 720,
-                  log=print) -> list[Path]:
-    """Render one composite plate per source scene and write matching AI art prompts."""
+                  log=print, generate_missing: bool = True,
+                  model: str = "echarlaix/stable-diffusion-v1-5-openvino",
+                  device: str = "CPU", steps: int = 4,
+                  model_cache_dir: str | Path = "models/huggingface") -> list[Path]:
+    """Generate missing art locally, then render one composite plate per scene."""
     if width < 128 or height < 96:
         raise ValueError("Plate size must be at least 128x96 pixels.")
     scene_list = [_scene_text(scene) for scene in scenes]
@@ -264,6 +407,11 @@ def render_plates(scenes: Iterable[Any], art_dir: str | Path = "art",
     art_path, output_path = Path(art_dir).expanduser(), Path(out_dir).expanduser()
     art_path.mkdir(parents=True, exist_ok=True)
     output_path.mkdir(parents=True, exist_ok=True)
+    if generate_missing:
+        generate_missing_art(
+            scene_list, art_path, model=model, device=device, steps=steps,
+            model_cache_dir=model_cache_dir, log=log,
+        )
     left_width = round(width * 0.75)
     right_width = width - left_width
     prompt_lines: list[str] = []
@@ -321,4 +469,4 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-__all__ = ["concept_card", "cover", "find_art", "keywords", "load_scenes", "main", "render_plates"]
+__all__ = ["concept_card", "cover", "find_art", "generate_missing_art", "keywords", "load_scenes", "main", "render_plates"]
