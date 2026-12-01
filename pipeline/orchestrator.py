@@ -7,7 +7,7 @@ import random
 import shutil
 from pathlib import Path
 
-from . import audio, audio_sync, compliance, director, prompts, story, variety
+from . import audio, audio_sync, compliance, director, prompts, story, variety, visual_director
 from .docu import DocuRenderer
 
 RES = {"preview": (640, 360, 15), "540p": (960, 540, 30), "720p": (1280, 720, 30), "1080p": (1920, 1080, 30)}
@@ -75,7 +75,10 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
 
     log("[cinematic] 2/7 anti-repetition theme + archetypes")
     theme = variety.new_theme(hist_path, seed)
-    arch = variety.assign_archetypes([s["text"] for s in segs], random.Random(theme["seed"]), hist[-1]["archetypes"] if hist else None)
+    segs = visual_director.enrich(segs, theme["seed"])
+    arch = [s.get("visual_archetype", "medium") for s in segs]
+    visual_mix = sorted(set(arch))
+    log(f"[cinematic] semantic visual direction: {len(segs)} beats, compositions={', '.join(visual_mix)}")
     log(f"[cinematic] theme_seed={theme['seed']} {theme['palette']}/{theme['fonts']}/{theme['texture']}/{theme['transition']}")
     shots = director.build_shots(segs, bible, title, roles, media if Path(media).is_dir() else None, arch, theme["seed"])
 
