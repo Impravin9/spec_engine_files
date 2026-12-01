@@ -27,7 +27,7 @@ permissions:
   contents: read
 concurrency:
   group: openvino-visual-quality-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   generate-and-publish-evidence:
     runs-on: [self-hosted, windows, x64]
