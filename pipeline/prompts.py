@@ -13,7 +13,7 @@ ENV = {"forest": "dense forest with tall trees, undergrowth and a winding path",
        "interior": "cozy interior with wooden shelves, bottles, an oil lamp and a window",
        "battlefield": "open battlefield with banners, smoke and churned earth",
        "landscape": "wide landscape with ridgelines, terraces, a path and scattered plants"}
-CAM = {"wide": "wide establishing shot", "medium": "medium acting shot", "close": "close-up of the face",
+CAM = {"wide": "wide establishing shot", "medium": "medium acting shot", "close": "tight close-up of the key visual detail, not automatically a face",
        "object": "close-up of the key object", "concept": "big symbol / concept slide"}
 
 
