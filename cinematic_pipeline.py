@@ -16,7 +16,7 @@ def main(argv=None) -> int:
     ap.add_argument("--rate", default="+0%"); ap.add_argument("--workdir"); ap.add_argument("--nomusic", action="store_true")
     ap.add_argument("--musicvol", type=float, default=.12); ap.add_argument("--media", default="media")
     ap.add_argument("--split75", action="store_true", help="Generate original scene art locally with OpenVINO and compose 75/25 cinematic plates.")
-    ap.add_argument("--split75-art", default="art", help="Folder for generated/reused scene images; leave empty to use art/.")
+    ap.add_argument("--split75-art", help="Optional folder with reusable source images; otherwise cache generated images in cinema_work/.")
     ap.add_argument("--split75-steps", type=int, default=4, help="Local OpenVINO inference steps per missing scene image (4-30).")
     ap.add_argument("--seed", type=int, help="Fix theme_seed (default: random per run)")
     ap.add_argument("--look", choices=("canva", "classic", "cinematic", "archive"), default="archive"); ap.add_argument("--whisper-model", default="base"); ap.add_argument("--history", help="history.json path")
