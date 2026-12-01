@@ -50,6 +50,9 @@ def build(spec: dict[str, Any], shots: list[dict[str, Any]]) -> dict[str, Any]:
             body = (f"{blocks} Environment: {ENV.get(s.get('location'), ENV['landscape'])}, {era} era, {region} setting. "
                     f"Action: {s.get('action', 'observe')}, emotion: {s.get('emotion', 'neutral')}, for: \"{s.get('text', '')}\". "
                     f"{_mood(s)}. Detailed painterly cartoon scene, background mode A.")
+        directed = s.get("visual_description") or ""
+        if directed:
+            body += f" Script-grounded visual direction: {directed}. Do not substitute a generic landscape or unrelated symbol."
         prompt = f"{STYLE} {body} Camera: {CAM.get(arch, 'medium acting shot')}, eye level. 16:9, no text, no logos, no watermark."
         out.append({"shot": s["id"], "kind": kind, "start": round(s.get("start", 0), 2), "label": s.get("label", ""),
                     "text": s.get("text", ""), "prompt": prompt, "negative": NEGATIVE})
