@@ -55,10 +55,62 @@ ctx.strokeStyle=id.coat;ctx.lineWidth=head*.22;ctx.lineCap="round";ctx.beginPath
 ctx.lineWidth=head*.25;ctx.beginPath();ctx.moveTo(-head*.2,ground-body*.2);ctx.lineTo(-head*.24+swing,ground);ctx.moveTo(head*.2,ground-body*.2);ctx.lineTo(head*.24-swing,ground);ctx.stroke();if(id.robe)drawRobe(id,torsoY,body,head,ground);
 if(action==="speak"||action==="react"||action==="discover"){ctx.strokeStyle=id.skin;ctx.lineWidth=head*.12;ctx.beginPath();ctx.moveTo(head*.48,torsoY+body*.25);ctx.lineTo(head*.85,torsoY+body*.05+Math.sin(t*4)*head*.15);ctx.stroke()}
 ctx.restore()}
+
+function panel(x,y,w,h,fill="rgba(8,16,27,.88)",stroke="rgba(255,255,255,.42)"){round(x,y,w,h,18,fill,stroke)}
+function drawNarrativeLayout(s,t,accent){
+const layout=String(s.layout||"hero"),cx=W*.5,top=H*.19;
+if(layout==="hero"||layout==="title"||layout==="map")return;
+ctx.save();
+if(layout==="chart"){
+panel(W*.12,H*.2,W*.76,H*.48);
+textBlock(s.chart?.title||"THE TREND",cx,H*.25,W*.6,"bold "+Math.round(H*.035)+"px Arial","#fff","center",1);
+const vals=(s.chart?.values||[]).slice(0,7),data=vals.length?vals:[2,3,4,5,7];
+const max=Math.max(1,...data),left=W*.22,right=W*.78,base=H*.59,step=(right-left)/Math.max(1,data.length-1);
+ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,H*.34);ctx.lineTo(left,base);ctx.lineTo(right,base);ctx.stroke();
+ctx.beginPath();data.forEach((v,i)=>{const x=left+i*step,y=base-(v/max)*H*.25*ease(t/Math.max(.5,s.duration||3));i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=accent;ctx.lineWidth=7;ctx.lineJoin="round";ctx.stroke();
+data.forEach((v,i)=>{const x=left+i*step,y=base-(v/max)*H*.25*ease(t/Math.max(.5,s.duration||3));ellipse(x,y,8,8,"#fff")});
+}else if(layout==="timeline"){
+panel(W*.1,H*.25,W*.8,H*.34);
+ctx.strokeStyle=accent;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(W*.2,H*.44);ctx.lineTo(W*.8,H*.44);ctx.stroke();
+const labels=(s.years||[]).length?s.years:["BEGINNING","TURNING POINT","AFTERMATH"];
+labels.slice(0,5).forEach((v,i)=>{const x=W*(.2+i*(.6/Math.max(1,labels.length-1)));ellipse(x,H*.44,10,10,"#fff");textBlock(String(v),x,H*.36,W*.15,"bold "+Math.round(H*.025)+"px Arial","#fff","center",1)});
+}else if(layout==="split"){
+panel(W*.08,H*.22,W*.39,H*.43,"rgba(25,48,65,.92)");
+panel(W*.53,H*.22,W*.39,H*.43,"rgba(75,43,42,.92)");
+textBlock(s.left?.label||"BEFORE",W*.275,H*.29,W*.3,"bold "+Math.round(H*.03)+"px Arial","#fff","center",2);
+textBlock(s.right?.label||"AFTER",W*.725,H*.29,W*.3,"bold "+Math.round(H*.03)+"px Arial","#fff","center",2);
+ctx.fillStyle=accent;ctx.fillRect(W*.475,H*.3,W*.05,H*.3);
+textBlock("VS",cx,H*.45,W*.08,"bold "+Math.round(H*.035)+"px Arial","#fff","center",1);
+}else if(layout==="doc"){
+panel(W*.18,H*.17,W*.64,H*.52,"rgba(232,222,194,.97)","rgba(60,48,36,.8)");
+ctx.fillStyle="#39352e";ctx.textAlign="left";ctx.font="bold "+Math.round(H*.035)+"px Georgia";ctx.fillText("SOURCE / EVIDENCE",W*.23,H*.25);
+ctx.strokeStyle="rgba(50,45,37,.45)";ctx.lineWidth=3;
+for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(W*.24,H*(.32+i*.055));ctx.lineTo(W*(.68-(i%2)*.08),H*(.32+i*.055));ctx.stroke()}
+round(W*.22,H*.57,W*.56,H*.07,6,"rgba(184,58,53,.22)","rgba(184,58,53,.8)");
+textBlock(s.doc?.hl||s.text||"KEY EVIDENCE",cx,H*.605,W*.5,"bold "+Math.round(H*.025)+"px Georgia","#332b24","center",1);
+}else if(layout==="flow"){
+panel(W*.08,H*.25,W*.84,H*.36);
+const nodes=(s.nodes||[]).slice(0,4);const labels=nodes.length?nodes:["CAUSE","PROCESS","EFFECT"];
+const gap=W*.76/labels.length;
+labels.forEach((v,i)=>{const x=W*.12+i*gap;round(x,H*.36,gap*.82,H*.13,12,"rgba(56,105,115,.95)",accent);textBlock(String(v),x+gap*.41,H*.425,gap*.7,"bold "+Math.round(H*.022)+"px Arial","#fff","center",2);if(i<labels.length-1){ctx.strokeStyle=accent;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+gap*.84,H*.425);ctx.lineTo(x+gap*.96,H*.425);ctx.stroke();ctx.beginPath();ctx.moveTo(x+gap*.92,H*.405);ctx.lineTo(x+gap*.97,H*.425);ctx.lineTo(x+gap*.92,H*.445);ctx.stroke()}});
+}else if(layout==="quote"){
+panel(W*.14,H*.25,W*.72,H*.32,"rgba(10,17,28,.88)",accent);
+textBlock("“",W*.22,H*.34,W*.1,"bold "+Math.round(H*.13)+"px Georgia",accent,"center",1);
+textBlock(s.quote?.quote||s.text||"",cx,H*.43,W*.58,"bold "+Math.round(H*.035)+"px Georgia","#fff","center",3);
+}else if(layout==="stat"){
+panel(W*.27,H*.24,W*.46,H*.34);
+const m=String(s.stat?.value??(String(s.text||"").match(/\d[\d,.]*/)||["—"])[0]);
+textBlock(m,W*.5,H*.39,W*.38,"bold "+Math.round(H*.12)+"px Arial",accent,"center",1);
+textBlock(s.stat?.label||s.text||"KEY FIGURE",W*.5,H*.51,W*.38,"600 "+Math.round(H*.025)+"px Arial","#fff","center",2);
+}
+ctx.restore();
+}
+
 function draw(f){const s=shots.find(v=>f>=v.frame_start&&f<v.frame_start+v.frames)||shots.at(-1);if(!s)return;const j=f-s.frame_start,t=j/FPS,p=s.frames<=1?1:j/(s.frames-1),seed=hash(production+"|"+String(s.id||s.scene_index||0));ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
 const accent=background(s,t,seed),cam=s.camera||{},zoom=cam.zoom||[1,1],z=zoom[0]+(zoom[1]-zoom[0])*ease(p),pan=cam.pan||[0,0];ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2+pan[0]*W,-H/2+pan[1]*H);
 const names=(s.characters||[]).filter(Boolean),cast=names.length?names:[s.subject||"Protagonist"];cast.slice(0,3).forEach((name,i)=>drawPerson(name,i,Math.min(3,cast.length),s,t,accent,seed));
 ctx.restore();
+drawNarrativeLayout(s,t,accent);
 if(s.role==="title"||s.layout==="title"){round(W*.12,H*.28,W*.76,H*.35,24,"rgba(7,12,24,.72)","rgba(255,255,255,.25)");textBlock(s.text,W/2,H*.42,W*.66,"bold "+Math.round(H*.065)+"px Georgia","#fff","center",3)}
 else{const tag=s.tag||s.location||"";if(tag){round(W*.055,H*.105,W*.28,H*.052,12,"rgba(7,12,24,.55)",accent);textBlock(String(tag).toUpperCase(),W*.075,H*.131,W*.24,"600 "+Math.round(H*.024)+"px Arial","#fff","left",1)}
 if(s.text){round(W*.08,H*.79,W*.84,H*.105,16,"rgba(4,8,18,.78)","rgba(255,255,255,.13)");textBlock(s.text,W/2,H*.825,W*.76,"600 "+Math.round(H*.031)+"px Arial","#fff","center",2)}}
