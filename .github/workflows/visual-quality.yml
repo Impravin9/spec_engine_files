@@ -26,7 +26,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: openvino-visual-quality-\${{ github.ref }}
+  group: openvino-visual-quality-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   generate-and-publish-evidence:
@@ -47,9 +47,9 @@ jobs:
       - name: Generate images at each inference step count
         shell: pwsh
         env:
-          MODEL_INPUT: \${{ github.event.inputs.model || 'echarlaix/stable-diffusion-v1-5-openvino' }}
-          DEVICE_INPUT: \${{ github.event.inputs.device || 'CPU' }}
-          STEPS_INPUT: \${{ github.event.inputs.steps || '4,8,12' }}
+          MODEL_INPUT: ${{ github.event.inputs.model || 'echarlaix/stable-diffusion-v1-5-openvino' }}
+          DEVICE_INPUT: ${{ github.event.inputs.device || 'CPU' }}
+          STEPS_INPUT: ${{ github.event.inputs.steps || '4,8,12' }}
         run: |
           $modelCache = Join-Path $env:USERPROFILE "Documents\spec_engine_files_publish\models\huggingface"
           if (-not (Test-Path $modelCache)) { $modelCache = "models/huggingface" }
@@ -58,7 +58,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: openvino-visual-quality-\${{ github.run_number }}
+          name: openvino-visual-quality-${{ github.run_number }}
           path: visual_quality_report/
           if-no-files-found: warn
           retention-days: 30
