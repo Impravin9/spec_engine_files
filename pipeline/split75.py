@@ -254,7 +254,12 @@ def _model_snapshot(model: str, model_cache_dir: str | Path) -> tuple[str, Path]
     """Resolve a cached Hugging Face OpenVINO snapshot without network access."""
     direct = Path(model).expanduser()
     if direct.is_dir() and (direct / "model_index.json").is_file():
-        return str(direct.resolve()), Path(model_cache_dir).expanduser()
+        # If the user supplied a snapshot path, pass its actual HF cache root too.
+        if direct.parent.name == "snapshots" and direct.parent.parent.name == model_key:
+            cache_root = direct.parent.parent.parent
+        else:
+            cache_root = Path(model_cache_dir).expanduser()
+        return str(direct.resolve()), cache_root.resolve()
 
     model_key = "models--" + model.replace("/", "--")
     roots: list[Path] = [Path(model_cache_dir).expanduser()]
@@ -456,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("script", help="Input story/script text file.")
     parser.add_argument("--plan", help="Optional JSON storyboard plan.")
-    parser.add_argument("--art", default="art", help="Folder with art/scene_NNN.jpg|png|webp.")
+    parser.add_argument("--art", default="art", help="Folder for generated/reused scene art (no input images required).")
     parser.add_argument("--out", default="media", help="Folder for composite media/scene_NNN.jpg plates.")
     parser.add_argument("--w", type=int, default=1280, help="Output width.")
     parser.add_argument("--h", type=int, default=720, help="Output height.")
