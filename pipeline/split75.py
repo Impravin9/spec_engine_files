@@ -366,7 +366,7 @@ def generate_missing_art(
     except Exception as exc:
         raise RuntimeError(
             f"Could not prepare the local OpenVINO model ({type(exc).__name__}: {exc}). "
-            "Verify the cached model snapshot and try --split75-device CPU."
+            "Verify the cached model snapshot and retry with the CPU device."
         ) from exc
 
     generated: list[Path] = []
