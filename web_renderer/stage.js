@@ -179,7 +179,8 @@ function draw(f){const s=shots.find(v=>f>=v.frame_start&&f<v.frame_start+v.frame
  const cam=s.camera||{},zoom=cam.zoom||[1,1.04],z=zoom[0]+(zoom[1]-zoom[0])*ease(p),pan=cam.pan||[0,0];
  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2+pan[0]*W*(p-.5),-H/2+pan[1]*H*(p-.5));
  const names=(s.characters||[]).filter(Boolean),cast=names.length?names:[s.subject||"Protagonist"];
- if(s.visual_style==="archive")drawArchive(s,t,p,bgSeed,shotSeed);\n else if(kind==="timeline")drawTimeline(s,t,p);
+ if(s.visual_style==="archive")drawArchive(s,t,p,bgSeed,shotSeed);
+ else if(kind==="timeline")drawTimeline(s,t,p);
  else if(kind==="outro")drawOutro(s,t,p);
  else if(kind==="hook"){board();serif("?",W*.3,H*.5,H*.8,INK,"center","bold");const id=idFor(s,cast[0]);drawFigure(id,Object.assign({},s,{emotion:"curiosity",action:"observe"}),W*.7,H*.84,1.4,t,0,{pose:"chin"})}
  else if(modeB){board();const ic=propNames(s),a=ic[0]||["gear","flame","leaf","bottle","book","house"][shotSeed%6];
