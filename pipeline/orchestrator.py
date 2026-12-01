@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import random
 import shutil
 from pathlib import Path
 
@@ -75,12 +74,11 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
 
     log("[cinematic] 2/7 anti-repetition theme + archetypes")
     theme = variety.new_theme(hist_path, seed)
-    arch = variety.assign_archetypes([s["text"] for s in segs], random.Random(theme["seed"]), hist[-1]["archetypes"] if hist else None)
     segs = visual_director.enrich(segs, theme["seed"])
     visual_mix = sorted({s.get("visual_archetype", "medium") for s in segs})
     log(f"[cinematic] semantic visual direction: {len(segs)} beats, compositions={', '.join(visual_mix)}")
     log(f"[cinematic] theme_seed={theme['seed']} {theme['palette']}/{theme['fonts']}/{theme['texture']}/{theme['transition']}")
-    shots = director.build_shots(segs, bible, title, roles, media if Path(media).is_dir() else None, arch, theme["seed"])
+    shots = director.build_shots(segs, bible, title, roles, media if Path(media).is_dir() else None, [], theme["seed"])
 
     log("[cinematic] 3/7 narration + word-level sync")
     narr = {} if (silent or not tts) else audio.narrate(scenes, wd, voice, rate, log)
