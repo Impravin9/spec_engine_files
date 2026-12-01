@@ -52,7 +52,7 @@ def build(spec: dict[str, Any], shots: list[dict[str, Any]]) -> dict[str, Any]:
                     f"{_mood(s)}. Detailed painterly cartoon scene, background mode A.")
         direction = s.get("visual_direction", "")
         if kind == "story" and direction:
-            body = f"{blocks} {direction}. Narration reference: \\"{s.get('text', '')}\\"."
+            body = f"{blocks} {direction}. Narration reference: {s.get('text', '')}."
         prompt = f"{STYLE} {body} Camera: {CAM.get(arch, 'medium acting shot')}, eye level. 16:9, no text, no logos, no watermark."
         out.append({"shot": s["id"], "kind": kind, "start": round(s.get("start", 0), 2), "label": s.get("label", ""),
                     "text": s.get("text", ""), "visual_type": s.get("visual_type", ""), "visual_direction": direction, "prompt": prompt, "negative": NEGATIVE})
