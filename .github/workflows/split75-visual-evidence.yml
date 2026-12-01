@@ -21,6 +21,8 @@ on:
       - "pipeline/split75.py"
       - "split75.py"
       - "pipeline/orchestrator.py"
+      - "cinema.py"
+      - "cinematic_pipeline.py"
       - "pipeline/director.py"
       - "pipeline/browser_renderer.py"
       - "web_renderer/render.js"
