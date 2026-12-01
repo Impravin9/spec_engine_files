@@ -158,14 +158,19 @@ function drawArchive(s,t,p,seed,shotSeed){
  ctx.save();ctx.globalAlpha=.42;path([[W*.02,H*.35],[W*.12,H*.22],[W*.24,H*.28],[W*.33,H*.18],[W*.43,H*.3],[W*.4,H*.44],[W*.28,H*.52],[W*.18,H*.46],[W*.08,H*.58]],"#b8b293",false);ctx.restore();
  serif("FIELD ARCHIVE  /  CASE FILE",W*.055,H*.075,H*.034,"#39413c","left","bold");line(W*.05,H*.115,W*.95,H*.115,2,"rgba(48,55,49,.5)");
  const tx=String(s.text||"").toLowerCase(),plane=/aircraft|plane|flight|boeing|pilot|airport|jet|malaysia airlines/.test(tx),ship=/ship|vessel|boat|ocean|sea|liner/.test(tx),sat=/satellite|signal|communication|tracking/.test(tx),radar=/radar|search|tracking/.test(tx);
- archiveCard(W*.29,H*.43,W*.43,H*.48,shotSeed,-.035);archiveCard(W*.76,H*.38,W*.29,H*.37,shotSeed+3,.045);
+ const arche=String(s.archetype||"medium");
+ let heroX=W*.29,heroY=H*.43,heroW=W*.43,heroH=H*.48,insetX=W*.76,insetY=H*.38;
+ if(arche==="wide"){heroX=W*.36;heroY=H*.47;heroW=W*.62;heroH=H*.62;insetX=W*.82;insetY=H*.22;}
+ else if(arche==="object"||arche==="close"){heroX=W*.40;heroY=H*.46;heroW=W*.58;heroH=H*.64;insetX=W*.80;insetY=H*.22;}
+ else if(arche==="concept"){heroX=W*.25;heroY=H*.47;heroW=W*.38;heroH=H*.48;insetX=W*.75;insetY=H*.47;}
+ archiveCard(heroX,heroY,heroW,heroH,shotSeed,-.035);archiveCard(insetX,insetY,arche==="wide"?W*.22:W*.29,arche==="wide"?H*.27:H*.37,shotSeed+3,.045);
  archiveTape(W*.19,H*.18,W*.12,-.12);archiveTape(W*.82,H*.17,W*.1,.08);
- if(plane)archivePlane(W*.29,H*.44,W*.00142,t);else if(ship)archiveShip(W*.29,H*.45,W*.0013);else if(sat)archiveSatellite(W*.29,H*.43,W*.0013);else if(radar)archiveRadar(W*.76,H*.38,W*.09,t);else{
+ if(plane)archivePlane(heroX,heroY+H*.01,arche==="close"||arche==="object"?W*.0018:W*.00142,t);else if(ship)archiveShip(heroX,heroY+H*.02,arche==="close"||arche==="object"?W*.0016:W*.0013);else if(sat)archiveSatellite(heroX,heroY,W*.0013);else if(radar)archiveRadar(insetX,insetY,W*.09,t);else{
   ctx.save();ctx.translate(W*.29,H*.43);ctx.rotate(-.025);ctx.fillStyle="#d5c8aa";ctx.fillRect(-W*.15,-H*.09,W*.3,H*.18);ctx.strokeStyle="#5d5a4e";ctx.strokeRect(-W*.15,-H*.09,W*.3,H*.18);for(let i=0;i<5;i++)line(-W*.12,-H*.055+i*H*.025,W*.11,-H*.055+i*H*.025,2,"rgba(57,55,48,.55)");ctx.restore()
  }
- if(!radar)archiveRadar(W*.76,H*.38,W*.085,t);
+ if(!radar)archiveRadar(insetX,insetY,W*.085,t);
  archiveRoute(p);
- ctx.save();ctx.strokeStyle=ARCHIVE_RED;ctx.lineWidth=lw(5);ctx.beginPath();ctx.ellipse(W*.29,H*.43,W*.19,H*.12,-.06,0,Math.PI*2);ctx.stroke();ctx.restore();
+ ctx.save();ctx.strokeStyle=ARCHIVE_RED;ctx.lineWidth=lw(5);ctx.beginPath();ctx.ellipse(heroX,heroY,heroW*.44,heroH*.25,-.06,0,Math.PI*2);ctx.stroke();ctx.restore();
  ctx.save();ctx.translate(W*.72,H*.76);ctx.rotate(-.06);ctx.fillStyle="#e7d9b7";ctx.fillRect(-W*.12,-H*.045,W*.24,H*.09);ctx.strokeStyle="#514b3e";ctx.strokeRect(-W*.12,-H*.045,W*.24,H*.09);serif(String(s.label||"EXHIBIT / EVIDENCE").toUpperCase().slice(0,24),0,0,H*.031,"#343a35","center","bold");ctx.restore();
  ctx.save();ctx.strokeStyle=ARCHIVE_RED;ctx.lineWidth=lw(4);ctx.beginPath();ctx.moveTo(W*.52,H*.25);ctx.quadraticCurveTo(W*.64,H*.15,W*.72,H*.26);ctx.lineTo(W*.69,H*.25);ctx.moveTo(W*.72,H*.26);ctx.lineTo(W*.70,H*.22);ctx.stroke();ctx.restore();
  if(s.label){ctx.save();ctx.translate(W*.055,H*.16);ctx.rotate(-.035);ctx.fillStyle="#e9ddc2";ctx.fillRect(0,0,W*.25,H*.065);ctx.strokeStyle="#5b5548";ctx.strokeRect(0,0,W*.25,H*.065);serif(String(s.label).toUpperCase().slice(0,27),W*.012,H*.032,H*.029,"#2f3735","left","bold");ctx.restore()}
