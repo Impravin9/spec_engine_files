@@ -1,4 +1,4 @@
-"""Build 16:9 storyboard plates: 75% story artwork + 25% concept-card sidebar.
+"""Build full-frame scene plates with a video-wide 75% AI-art / 25% explainer mix.
 
 The plates are numbered scene_001.jpg, scene_002.jpg, ... so the cinematic
 pipeline can use them directly as local scene plates.
@@ -434,59 +434,74 @@ def render_plates(scenes: Iterable[Any], art_dir: str | Path = "art",
                   model: str = "echarlaix/stable-diffusion-v1-5-openvino",
                   device: str = "CPU", steps: int = 12,
                   model_cache_dir: str | Path = "models/huggingface") -> list[Path]:
-    """Generate missing art locally, then render one composite plate per scene."""
+    """Create a video-wide 75/25 mix: full-frame AI story art and full-frame explainers.
+
+    The ratio is across the complete scene sequence, never a split inside an image.
+    AI art is generated only for the 75% story scenes. The remaining scenes become
+    full-frame concept cards, distributed through the sequence rather than grouped.
+    """
     if width < 128 or height < 96:
         raise ValueError("Plate size must be at least 128x96 pixels.")
     scene_list = [_scene_text(scene) for scene in scenes]
-    scene_list = [text for text in scene_list if text]
-    if not scene_list:
+    if not scene_list or not any(scene_list):
         raise ValueError("No scenes to compose.")
 
     art_path, output_path = Path(art_dir).expanduser(), Path(out_dir).expanduser()
     art_path.mkdir(parents=True, exist_ok=True)
     output_path.mkdir(parents=True, exist_ok=True)
+
+    total = len(scene_list)
+    explainer_count = total // 4
+    explainer_indices = {
+        min(total - 1, max(0, round((slot + 0.5) * total / explainer_count - 0.5)))
+        for slot in range(explainer_count)
+    } if explainer_count else set()
+    # Blank entries preserve original scene numbering in scene_NNN.png cache files.
+    art_scenes = ["" if (i - 1) in explainer_indices else text
+                  for i, text in enumerate(scene_list, start=1)]
     if generate_missing:
         generate_missing_art(
-            scene_list, art_path, model=model, device=device, steps=steps,
+            art_scenes, art_path, model=model, device=device, steps=steps,
             model_cache_dir=model_cache_dir, log=log,
         )
-    left_width = round(width * 0.75)
-    right_width = width - left_width
+
     prompt_lines: list[str] = []
     rendered: list[Path] = []
-
     for index, text in enumerate(scene_list, start=1):
-        art_file = find_art(art_path, index)
-        if art_file:
-            with Image.open(art_file) as source:
-                left = cover(source.convert("RGB"), left_width, height)
+        if (index - 1) in explainer_indices:
+            frame = concept_card(width, height, text, index)
+            prompt_lines.append(f"scene_{index:03d}: full-frame explanatory concept card; no AI image plate")
+            log(f"[split75] scene {index}/{total}: full-frame explainer ({len(explainer_indices)}/{total})")
         else:
-            left = _missing_art(left_width, height, index)
-            log(f"[split75] no art for scene {index}: expected {art_path / f'scene_{index:03d}.jpg'}")
-
-        frame = Image.new("RGB", (width, height), PAPER)
-        frame.paste(left, (0, 0))
-        frame.paste(concept_card(right_width, height, text, index), (left_width, 0))
-        draw = ImageDraw.Draw(frame)
-        divider_x = left_width
-        for y in range(0, height, max(12, height // 30)):
-            draw.line((divider_x, y, divider_x, min(height, y + max(5, height // 60))),
-                      fill=INK, width=max(2, width // 320))
+            art_file = find_art(art_path, index)
+            if art_file:
+                with Image.open(art_file) as source:
+                    frame = cover(source.convert("RGB"), width, height)
+            elif generate_missing:
+                raise RuntimeError(
+                    f"AI artwork missing for story scene {index}: expected {art_path / f'scene_{index:03d}.png'}"
+                )
+            else:
+                frame = _missing_art(width, height, index)
+                log(f"[split75] no art for scene {index}: expected {art_path / f'scene_{index:03d}.jpg'}")
+            prompt_lines.append(
+                f"scene_{index:03d}: original full-frame AI story illustration, wide cinematic composition, "
+                f"rich specific setting and action, vivid natural color, detailed atmosphere, no text or watermark. "
+                f"Source narration: {text[:500]}"
+            )
+            log(f"[split75] scene {index}/{total}: full-frame AI story image")
         destination = output_path / f"scene_{index:03d}.jpg"
         frame.save(destination, format="JPEG", quality=95, optimize=True, progressive=True)
         rendered.append(destination)
-        prompt_lines.append(
-            f"scene_{index:03d}: hand-painted illustrated storybook scene, warm earthy palette, "
-            f"rich environmental detail, cinematic lighting, period-accurate where relevant, "
-            f"4:3 composition, no text, no watermark. Scene: {text[:260]}"
-        )
 
     prompts_path = art_path / "prompts.txt"
     prompts_path.write_text("\n\n".join(prompt_lines), encoding="utf-8")
-    log(f"[split75] rendered {len(rendered)} plates -> {output_path.resolve()}")
-    log(f"[split75] art prompts -> {prompts_path.resolve()}")
+    story_count = total - len(explainer_indices)
+    log(f"[split75] complete video mix: {story_count}/{total} full-frame AI story images, "
+        f"{len(explainer_indices)}/{total} full-frame explainers")
+    log(f"[split75] rendered {len(rendered)} full-frame plates -> {output_path.resolve()}")
+    log(f"[split75] scene prompts -> {prompts_path.resolve()}")
     return rendered
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
