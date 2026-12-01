@@ -30,7 +30,17 @@ def render_video(shotplan, video, *, ffmpeg, width, height, output_width, output
             str(Path.home() / "Documents" / "spec_engine_files" / "spec_engine_files_fixed" / "web_renderer" / "node_modules" / "playwright"),
             str(Path.home() / "Documents" / "spec_engine_files" / "node_modules" / "playwright"),
         ]
-        package = next((Path(x).expanduser() for x in candidates if x and (Path(x).expanduser() / "package.json").is_file()), None)
+        package = None
+        for candidate in candidates:
+            if not candidate:
+                continue
+            candidate_path = Path(candidate).expanduser()
+            if (candidate_path / "package.json").is_file():
+                package = candidate_path
+                break
+            if (candidate_path / "playwright" / "package.json").is_file():
+                package = candidate_path / "playwright"
+                break
         if package is None:
             raise RuntimeError("Playwright package not found. Set PLAYWRIGHT_MODULES to the existing node_modules\\playwright folder; Chromium will be reused from the same Windows user cache.")
         env_extra["NODE_PATH"] = os.pathsep.join(filter(None, [str(package.parent), os.environ.get("NODE_PATH", "")]))
