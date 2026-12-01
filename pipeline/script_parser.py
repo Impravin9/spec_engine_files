@@ -6,6 +6,42 @@ import re
 _LABEL = re.compile(r"^\s*[\[(]?\s*(?:scene|part|chapter|act)\s*\d+\s*[\])]?\s*[:.\-–—]?\s*", re.I)
 
 
+_MONTH_NAMES = (
+    "January|February|March|April|May|June|July|August|September|October|November|December"
+)
+_DATE_ONLY = re.compile(
+    rf"^(?:(?:{_MONTH_NAMES})\\s+\\d{{
+1,2}}(?:st|nd|rd|th)?[,]?\\s+\\d{{4}}|"
+    rf"\\d{{1,2}}\\s+(?:{_MONTH_NAMES})\\s+\\d{{4}}|"
+    rf"(?:{_MONTH_NAMES})\\s+\\d{{1,2}}(?:st|nd|rd|th)?[,]?\\s+\\d{{4}}"
+    rf"\\s*[–—-]\\s*(?:{_MONTH_NAMES})\\s+\\d{{1,2}}(?:st|nd|rd|th)?[,]?\\s+\\d{{4}}|"
+    r"\\d{{1,2}}[/-]\\d{{1,2}}[/-]\\d{{2,4}}|\\d{{4}})\\.?$",
+    re.I,
+)
+
+
+def merge_date_context(paragraphs: list[str]) -> list[str]:
+    """Attach standalone date headings to their narrative instead of creating date-only scenes."""
+    merged: list[str] = []
+    i = 0
+    while i < len(paragraphs):
+        current = re.sub(r"\\s+", " ", paragraphs[i]).strip()
+        if _DATE_ONLY.fullmatch(current):
+            if i + 1 < len(paragraphs):
+                following = re.sub(r"\\s+", " ", paragraphs[i + 1]).strip()
+                if following:
+                    merged.append(f"{current} {following}")
+                    i += 2
+                    continue
+            elif merged:
+                merged[-1] = f"{merged[-1]} {current}"
+                i += 1
+                continue
+        merged.append(current)
+        i += 1
+    return merged
+
+
 def clean(raw: str) -> tuple[str, str]:
     """Return (title, body). Title is the first short heading-like line, else ''."""
     raw = raw.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
