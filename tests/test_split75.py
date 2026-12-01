@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from pipeline.split75 import load_scenes, render_plates
+from pipeline.director import build_shots
 
 
 class Split75Tests(unittest.TestCase):
@@ -76,6 +77,24 @@ class Split75Tests(unittest.TestCase):
             self.assertTrue(any("no art for scene 1" in message for message in messages))
             with Image.open(paths[0]) as frame:
                 self.assertEqual(frame.size, (320, 180))
+
+    def test_numbered_composite_is_attached_to_story_shots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            media = Path(tmp)
+            plate = media / "scene_001.jpg"
+            Image.new("RGB", (320, 180), (90, 110, 130)).save(plate)
+            shots = build_shots(
+                [{"text": "A research vessel crosses the ocean.", "parent": 0}],
+                {"characters": {}, "locations": []},
+                "Test story",
+                {},
+                media,
+                ["wide"],
+                123,
+            )
+            story_shots = [shot for shot in shots if shot["kind"] == "story"]
+            self.assertEqual(len(story_shots), 1)
+            self.assertEqual(story_shots[0]["plate"], str(plate))
 
     def test_rejects_empty_scenes_and_tiny_output(self):
         with tempfile.TemporaryDirectory() as tmp:
