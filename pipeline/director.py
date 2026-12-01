@@ -177,7 +177,9 @@ def build_shots(scenes, bible, title, roles=None, media_dir=None, archetypes=Non
         for k, (role, share, lay) in enumerate(plan):
             shots.append({
                 "id": f"s{i + 1:03d}_{k + 1}", "scene_index": i, "parent": parent, "role": role, "layout": lay,
-                "archetype": arch, "text": text, "share": share, "location": d["location"],
+                "archetype": arch, "visual_intent": sc.get("visual_intent", "humanize"),
+                "visual_reason": sc.get("visual_reason", ""), "visual_change_required": sc.get("visual_change_required", False),
+                "text": text, "share": share, "location": d["location"],
                 "time_of_day": d["time_of_day"], "emotion": d["emotion"], "intensity": d["emotion_intensity"],
                 "characters": d["characters"], "subject": subj, "action": d["action"], "shot_type": d["shot_type"],
                 "direction": -1 if i % 2 else 1, "fx": d.get("fx", []),
