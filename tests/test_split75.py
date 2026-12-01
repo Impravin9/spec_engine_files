@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from pipeline.split75 import load_scenes, render_plates
+from pipeline.split75 import generate_missing_art, load_scenes, render_plates
 from pipeline.director import build_shots
 
 
@@ -71,6 +71,7 @@ class Split75Tests(unittest.TestCase):
             paths = render_plates(
                 ["A lost expedition searches for a distant signal."],
                 art, out, width=320, height=180, log=messages.append,
+                generate_missing=False,
             )
             self.assertEqual(len(paths), 1)
             self.assertTrue(paths[0].is_file())
@@ -95,6 +96,67 @@ class Split75Tests(unittest.TestCase):
             story_shots = [shot for shot in shots if shot["kind"] == "story"]
             self.assertEqual(len(story_shots), 1)
             self.assertEqual(story_shots[0]["plate"], str(plate))
+
+    def test_auto_generation_loads_pipeline_once_and_caches_each_scene(self):
+        import sys
+        import types
+
+        class FakePipeline:
+            def __init__(self):
+                self.calls = []
+                self.prepared = []
+
+            def reshape(self, **kwargs):
+                self.prepared.append(("reshape", kwargs))
+
+            def compile(self):
+                self.prepared.append(("compile", None))
+
+            def __call__(self, **kwargs):
+                self.calls.append(kwargs)
+                return types.SimpleNamespace(images=[Image.new("RGB", (512, 512), (30, 90, 140))])
+
+        fake = FakePipeline()
+        fake_optimum = types.ModuleType("optimum")
+        fake_intel = types.ModuleType("optimum.intel")
+        fake_intel.OVStableDiffusionPipeline = types.SimpleNamespace(
+            from_pretrained=lambda *args, **kwargs: fake
+        )
+        fake_optimum.intel = fake_intel
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model = root / "model"
+            model.mkdir()
+            (model / "model_index.json").write_text("{}", encoding="utf-8")
+            art = root / "art"
+            previous_optimum = sys.modules.get("optimum")
+            previous_intel = sys.modules.get("optimum.intel")
+            sys.modules["optimum"] = fake_optimum
+            sys.modules["optimum.intel"] = fake_intel
+            try:
+                generated = generate_missing_art(
+                    ["A ship crosses the ocean.", "A radar detects a signal."],
+                    art,
+                    model=str(model),
+                    steps=4,
+                    log=lambda _: None,
+                )
+            finally:
+                if previous_optimum is None:
+                    sys.modules.pop("optimum", None)
+                else:
+                    sys.modules["optimum"] = previous_optimum
+                if previous_intel is None:
+                    sys.modules.pop("optimum.intel", None)
+                else:
+                    sys.modules["optimum.intel"] = previous_intel
+
+            self.assertEqual(len(generated), 2)
+            self.assertEqual(len(fake.calls), 2)
+            self.assertEqual(len([x for x in fake.prepared if x[0] == "compile"]), 1)
+            self.assertTrue((art / "scene_001.png").is_file())
+            self.assertTrue((art / "scene_002.png").is_file())
 
     def test_rejects_empty_scenes_and_tiny_output(self):
         with tempfile.TemporaryDirectory() as tmp:
