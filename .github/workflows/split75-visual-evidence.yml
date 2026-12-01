@@ -15,6 +15,7 @@ on:
       - "web_renderer/stage.js"
       - "tests/test_split75.py"
       - "tools/split75_demo.py"
+      - "tools/split75_openvino_smoke.py"
       - ".github/workflows/split75-visual-evidence.yml"
   pull_request:
     paths:
@@ -75,5 +76,40 @@ jobs:
         with:
           name: split75-visual-evidence-${{ github.run_number }}
           path: split75-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  local-openvino:
+    name: Generate real AI scene images on the local OpenVINO runner
+    needs: split75
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, windows, x64]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up the existing local Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Verify the cached OpenVINO model
+        shell: pwsh
+        run: |
+          python -c "from optimum.intel import OVStableDiffusionPipeline; import openvino"
+          if ($LASTEXITCODE -ne 0) { throw "OpenVINO dependencies are missing from the local runner Python environment." }
+          $modelCache = Join-Path $env:USERPROFILE "Documents\spec_engine_files_publish\models\huggingface"
+          $snapshotRoot = Join-Path $modelCache "models--echarlaix--stable-diffusion-v1-5-openvino\snapshots"
+          if (-not (Test-Path $snapshotRoot)) { throw "The previously cached Stable Diffusion OpenVINO model was not found: $snapshotRoot" }
+          "MODEL_CACHE=$modelCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Generate original scene images and 75/25 plates
+        run: python tools/split75_openvino_smoke.py --model-cache "$env:MODEL_CACHE" --device CPU --steps 4 --out split75-openvino-evidence
+
+      - name: Publish actual OpenVINO-generated images for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: split75-openvino-ai-images-${{ github.run_number }}
+          path: split75-openvino-evidence/
           if-no-files-found: error
           retention-days: 30
