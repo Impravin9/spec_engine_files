@@ -297,18 +297,33 @@ def _model_snapshot(model: str, model_cache_dir: str | Path) -> tuple[str, Path]
     return model, Path(model_cache_dir).expanduser()
 
 
-def _scene_prompt(text: str) -> str:
-    """Convert narration into an image-first prompt, not a text-card prompt."""
+def _scene_prompt(text: str, tokenizer: Any | None = None) -> str:
+    """Build a concise image-first prompt within Stable Diffusion 1.5's 77-token limit."""
     clean = re.sub(r"\s+", " ", text).strip()
-    return (
-        "A premium cinematic documentary illustration, original hand-painted "
-        "2.5D storybook realism, immersive wide environmental composition, "
-        "rich physically grounded details, expressive natural lighting, "
-        "layered painterly textures, subtle atmospheric depth, believable "
-        "historical and geographic details where relevant. Depict this exact "
-        f"story moment: {clean[:420]}. No lettering, no captions, no labels, "
-        "no typography, no logos, no watermark."
+    prefix = (
+        "Cinematic hand-painted 2.5D documentary illustration, rich period detail, "
+        "natural dramatic lighting, atmospheric depth. Scene: "
     )
+    suffix = ". No text, lettering, logos, or watermark."
+
+    # CLIP in Stable Diffusion 1.5 accepts at most 77 tokens, including special
+    # tokens. Trim the narration by token count instead of letting CLIP silently
+    # discard the end of the scene description.
+    if tokenizer is not None:
+        try:
+            max_tokens = min(77, int(getattr(tokenizer, "model_max_length", 77)))
+            prefix_ids = tokenizer(prefix, add_special_tokens=False).input_ids
+            suffix_ids = tokenizer(suffix, add_special_tokens=False).input_ids
+            scene_ids = tokenizer(clean, add_special_tokens=False).input_ids
+            budget = max(1, max_tokens - len(prefix_ids) - len(suffix_ids) - 2)
+            clean = tokenizer.decode(scene_ids[:budget], skip_special_tokens=True).strip()
+        except Exception:
+            clean = " ".join(clean.split()[:28])
+    else:
+        # Keep compatibility with lightweight test doubles and non-CLIP wrappers.
+        clean = " ".join(clean.split()[:28])
+
+    return prefix + clean + suffix
 
 
 def generate_missing_art(
@@ -352,13 +367,18 @@ def generate_missing_art(
     model_source, cache_root = _model_snapshot(model, model_cache_dir)
     log(f"[split75] loading local OpenVINO model: {model_source}")
     try:
-        pipe = OVStableDiffusionPipeline.from_pretrained(
-            model_source,
-            export=False,
-            compile=False,
-            local_files_only=True,
-            cache_dir=str(cache_root),
-        )
+        load_options = {
+            "export": False,
+            "compile": False,
+            "local_files_only": True,
+        }
+        # Passing cache_dir alongside an absolute snapshot path makes some
+        # Optimum/Diffusers versions reinterpret that path as a Hub model ID.
+        # A real local directory is already self-contained; only model IDs
+        # need the explicit cache root.
+        if not Path(model_source).expanduser().is_dir():
+            load_options["cache_dir"] = str(cache_root)
+        pipe = OVStableDiffusionPipeline.from_pretrained(model_source, **load_options)
         if device != "CPU":
             pipe.to(device)
         try:
@@ -382,7 +402,7 @@ def generate_missing_art(
         log(f"[split75] scene {index}/{len(scene_list)}: {text[:105]}")
         try:
             result = pipe(
-                prompt=_scene_prompt(text),
+                prompt=_scene_prompt(text, getattr(pipe, "tokenizer", None)),
                 height=512,
                 width=512,
                 num_inference_steps=int(steps),
