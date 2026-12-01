@@ -14,7 +14,7 @@ npm install --prefix web_renderer
 npx --prefix web_renderer playwright install chromium
 # Optional: point to an existing install explicitly:
 # $env:PLAYWRIGHT_MODULES="C:\Users\Pravin\Documents\spec_engine_files\spec_engine_files_fixed\web_renderer\node_modules\playwright"
-python cinema.py myscript.txt out.mp4 --style cinematic --look archive --cinematic-res preview --max-scenes 3 --spec
+python cinema.py myscript.txt out.mp4 --style cinematic --look cinematic --cinematic-res preview --max-scenes 3 --spec
 ```
 
 The browser renderer searches the previous `spec_engine_files_fixed` project for an existing Playwright package and reuses the same user-level Chromium cache. You can also set `PLAYWRIGHT_MODULES` to the existing `node_modules\\playwright` folder; no duplicate install is needed. If no Playwright install exists, install it once as shown above. Without Node/Chromium, use `--renderer pillow`. Without `edge-tts` or internet, narration falls back to Windows System.Speech when available.
