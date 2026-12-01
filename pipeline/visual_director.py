@@ -33,7 +33,7 @@ _LOCATIONS = (
     ("water", r"\bsea|ocean|river|lake|coast|harbour|harbor|port|ship|boat|vessel\b"),
     ("forest", r"\bforest|woods|jungle|grove|rainforest\b"),
     ("village", r"\bvillage|town|city|street|market|square|neighbourhood|neighborhood\b"),
-    ("mountain", r"\bmountain|mountains|andes|ridge|peak|highland|valley|terrace\b"),
+    ("mountain", r"\bmountain|mountains|andes|andean|ridge|peak|highland|valley|terrace\b"),
     ("graveyard", r"\bgraveyard|cemetery|tomb|burial|grave\b"),
     ("desert", r"\bdesert|dune|oasis|arid\b"),
     ("railway", r"\bstation|railway|railroad|platform|train yard\b"),
