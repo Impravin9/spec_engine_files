@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from pipeline.split75 import _model_snapshot, _scene_prompt, generate_missing_art, load_scenes, render_plates
+from pipeline.script_parser import merge_date_context
 from pipeline.director import build_shots
 
 
@@ -26,6 +27,32 @@ class Split75Tests(unittest.TestCase):
             self.assertEqual(len(scenes), 2)
             self.assertIn("research vessel", scenes[0]["text"].lower())
             self.assertIn("radar operator", scenes[1]["text"].lower())
+
+    def test_date_heading_is_attached_to_following_scene(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "story.txt"
+            script.write_text(
+                "# TITANIC\n\nApril 15, 1912.\n\n"
+                "Somewhere in the freezing darkness of the North Atlantic, "
+                "the RMS Titanic disappears beneath the waves.\n\n"
+                "The ship had begun its maiden voyage four days earlier.",
+                encoding="utf-8",
+            )
+            scenes = load_scenes(script)
+            self.assertEqual(len(scenes), 2)
+            self.assertIn("April 15, 1912.", scenes[0]["text"])
+            self.assertIn("freezing darkness", scenes[0]["text"])
+            self.assertGreater(len(scenes[0]["text"].split()), 8)
+
+    def test_committed_titanic_script_has_no_date_only_opening_scene(self):
+        script = Path(__file__).resolve().parents[1] / "myscript.txt"
+        if not script.is_file():
+            self.skipTest("Repository Titanic script is not present.")
+        scenes = load_scenes(script)
+        self.assertGreaterEqual(len(scenes), 15)
+        self.assertIn("April 15, 1912.", scenes[0]["text"])
+        self.assertIn("freezing darkness", scenes[0]["text"].lower())
+        self.assertGreater(len(scenes[0]["text"].split()), 8)
 
     def test_plan_accepts_scene_dicts_and_strings(self):
         with tempfile.TemporaryDirectory() as tmp:
