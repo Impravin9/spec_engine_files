@@ -29,7 +29,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         voice="en-US-AndrewMultilingualNeural", rate="+0%", workdir=None, nomusic=False, musicvol=.35,
         media="media", seed=None, whisper_model="base", history=None, look="archive", log=print,
         neural_images=False, neural_cache_dir=None, neural_model="echarlaix/stable-diffusion-v1-5-openvino",
-        neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None):
+        neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None, split75=False, split75_art="art"):
     if renderer not in ("browser", "pillow"):
         raise ValueError("Renderer must be browser or pillow.")
     if renderer == "browser" and look not in ("cinematic", "archive"):
@@ -40,6 +40,8 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
         raise ValueError("--neural-images requires --look cinematic or --look classic; Canva rendering is unchanged.")
     if neural_images and renderer == "browser":
         raise ValueError("--neural-images currently uses the legacy Pillow renderer. Add --renderer pillow to keep local Stable Diffusion keyframes enabled.")
+    if neural_images and split75:
+        raise ValueError("--split75 composes local art plates; do not combine it with --neural-images in the same run.")
     if watermark and not Path(watermark).is_file():
         raise ValueError(f"Watermark image not found: {watermark}")
     ffmpeg = shutil.which("ffmpeg")
@@ -77,7 +79,20 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
     theme = variety.new_theme(hist_path, seed)
     arch = variety.assign_archetypes([s["text"] for s in segs], random.Random(theme["seed"]), hist[-1]["archetypes"] if hist else None)
     log(f"[cinematic] theme_seed={theme['seed']} {theme['palette']}/{theme['fonts']}/{theme['texture']}/{theme['transition']}")
-    shots = director.build_shots(segs, bible, title, roles, media if Path(media).is_dir() else None, arch, theme["seed"])
+    # Resolve plate paths before serializing the shot plan: the browser workers run
+    # with web_renderer/ as their working directory, not the repository root.
+    media_dir = Path(media).expanduser() if media else None
+    if split75:
+        from .split75 import render_plates
+
+        split_dir = (wd / "split75_plates").resolve()
+        render_plates(scenes, split75_art, split_dir, W, H, log=log)
+        media_dir = split_dir
+    elif media_dir and media_dir.is_dir():
+        media_dir = media_dir.resolve()
+    else:
+        media_dir = None
+    shots = director.build_shots(segs, bible, title, roles, media_dir, arch, theme["seed"])
 
     log("[cinematic] 3/7 narration + word-level sync")
     narr = {} if (silent or not tts) else audio.narrate(scenes, wd, voice, rate, log)
