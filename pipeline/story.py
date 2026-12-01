@@ -76,10 +76,15 @@ def analyze(scenes: list[dict[str, Any]], plan_chars=None) -> tuple[list[dict[st
         here = [n for n in names if rx[n].search(t)]
         for n in here:
             appear[n].append(i)
-        cast = here or list(prev)
-        prev = cast or prev
+        # Carry a character across a sentence boundary only when this beat actually
+        # uses a personal pronoun. Never populate an object/location/concept shot
+        # with the previous scene's cast by default.
+        pronoun = re.search(r"\\b(?:he|she|him|her|his|hers|they|them|their|theirs)\\b", t, re.I)
+        cast = here or (list(prev) if prev and pronoun else [])
+        if here:
+            prev = here
         d = dict(s)
-        d.setdefault("characters", cast)
+        d["characters"] = list(d.get("characters") or cast)
         d.setdefault("location", _first(_LOC, t, "landscape"))
         d.setdefault("time_of_day", _first(_TIME, t, "day"))
         d.setdefault("emotion", _first(_EMO, t, "determined"))
@@ -91,10 +96,5 @@ def analyze(scenes: list[dict[str, Any]], plan_chars=None) -> tuple[list[dict[st
         pl = [p for p in places if p in t]
         d.setdefault("tag", pl[0] if pl else "")
         out.append(d)
-    if not names:
-        names = ["Protagonist"]
-        appear = {"Protagonist": list(range(len(scenes)))}
-        for d in out:
-            d["characters"] = ["Protagonist"]
     chars = {n: {"scenes": appear[n], "first_scene": appear[n][0] if appear[n] else 0} for n in names}
     return out, {"characters": chars, "locations": places[:12]}
