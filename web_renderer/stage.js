@@ -154,6 +154,7 @@ function archiveRoute(p){
 }
 function drawArchive(s,t,p,seed,shotSeed){
  archivePaper(seed);
+ if(s.kind==="hook"){serif("?",W*.78,H*.3,H*.3,ARCHIVE_RED,"center","bold");}
  ctx.save();ctx.globalAlpha=.42;path([[W*.02,H*.35],[W*.12,H*.22],[W*.24,H*.28],[W*.33,H*.18],[W*.43,H*.3],[W*.4,H*.44],[W*.28,H*.52],[W*.18,H*.46],[W*.08,H*.58]],"#b8b293",false);ctx.restore();
  serif("FIELD ARCHIVE  /  CASE FILE",W*.055,H*.075,H*.034,"#39413c","left","bold");line(W*.05,H*.115,W*.95,H*.115,2,"rgba(48,55,49,.5)");
  const tx=String(s.text||"").toLowerCase(),plane=/aircraft|plane|flight|boeing|pilot|airport|jet|malaysia airlines/.test(tx),ship=/ship|vessel|boat|ocean|sea|liner/.test(tx),sat=/satellite|signal|communication|tracking/.test(tx),radar=/radar|search|tracking/.test(tx);
@@ -179,9 +180,9 @@ function draw(f){const s=shots.find(v=>f>=v.frame_start&&f<v.frame_start+v.frame
  const cam=s.camera||{},zoom=cam.zoom||[1,1.04],z=zoom[0]+(zoom[1]-zoom[0])*ease(p),pan=cam.pan||[0,0];
  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2+pan[0]*W*(p-.5),-H/2+pan[1]*H*(p-.5));
  const names=(s.characters||[]).filter(Boolean),cast=names.length?names:[s.subject||"Protagonist"];
- if(s.visual_style==="archive")drawArchive(s,t,p,bgSeed,shotSeed);
- else if(kind==="timeline")drawTimeline(s,t,p);
- else if(kind==="outro")drawOutro(s,t,p);
+ if(kind==="timeline"){if(s.visual_style==="archive")archivePaper(bgSeed);drawTimeline(s,t,p);}
+ else if(kind==="outro"){if(s.visual_style==="archive")archivePaper(bgSeed);drawOutro(s,t,p);}
+ else if(s.visual_style==="archive")drawArchive(s,t,p,bgSeed,shotSeed);
  else if(kind==="hook"){board();serif("?",W*.3,H*.5,H*.8,INK,"center","bold");const id=idFor(s,cast[0]);drawFigure(id,Object.assign({},s,{emotion:"curiosity",action:"observe"}),W*.7,H*.84,1.4,t,0,{pose:"chin"})}
  else if(modeB){board();const ic=propNames(s),a=ic[0]||["gear","flame","leaf","bottle","book","house"][shotSeed%6];
   if(arch==="concept"){const b=ic[1]||"question";drawIcon(a,W*.26,H*.5,H*.3,t);serif(shotSeed%2?"=":"→",W*.5,H*.5,H*.26,INK,"center","bold");drawIcon(b,W*.74,H*.5,H*.3,t);if(b!=="question"&&shotSeed%3===0)serif("?",W*.74,H*.18,H*.16,INK,"center","bold")}
