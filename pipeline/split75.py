@@ -460,10 +460,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default="media", help="Folder for composite media/scene_NNN.jpg plates.")
     parser.add_argument("--w", type=int, default=1280, help="Output width.")
     parser.add_argument("--h", type=int, default=720, help="Output height.")
+    parser.add_argument("--model", default="echarlaix/stable-diffusion-v1-5-openvino", help="Local OpenVINO Stable Diffusion model ID or snapshot folder.")
+    parser.add_argument("--device", choices=("CPU", "GPU"), default="CPU", help="OpenVINO inference device.")
+    parser.add_argument("--steps", type=int, default=4, help="Inference steps per generated scene image (4-30).")
+    parser.add_argument("--model-cache", default="models/huggingface", help="Local Hugging Face model cache root.")
     args = parser.parse_args(argv)
     try:
         scenes = load_scenes(args.script, args.plan)
-        render_plates(scenes, args.art, args.out, args.w, args.h)
+        render_plates(
+            scenes, args.art, args.out, args.w, args.h,
+            model=args.model, device=args.device, steps=args.steps,
+            model_cache_dir=args.model_cache,
+        )
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         parser.error(str(exc))
     return 0
