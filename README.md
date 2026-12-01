@@ -270,5 +270,5 @@ The director also enforces a hard maximum of four seconds per visual beat after 
 Run the focused regression tests:
 
 ```powershell
-python -m unittest tests.test_scene_art_direction -v
+python -m unittest discover -s tests -p "test_scene_art_direction.py" -v
 ```
