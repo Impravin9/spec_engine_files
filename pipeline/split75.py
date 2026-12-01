@@ -67,7 +67,7 @@ def load_scenes(script: str | Path, plan: str | Path | None = None) -> list[dict
             raise ValueError(f"Plan must contain a scenes array: {plan_path}")
         scenes = [{"text": _scene_text(item)} for item in data["scenes"]]
     else:
-        from .script_parser import clean
+        from .script_parser import clean, merge_date_context
 
         raw = Path(script).expanduser().read_text(encoding="utf-8-sig")
         _, body = clean(raw)
@@ -76,6 +76,7 @@ def load_scenes(script: str | Path, plan: str | Path | None = None) -> list[dict
             for part in re.split(r"\n\s*\n", body)
             if part.strip()
         ]
+        paragraphs = merge_date_context(paragraphs)
         if len(paragraphs) <= 1:
             sentences = [
                 part.strip()
