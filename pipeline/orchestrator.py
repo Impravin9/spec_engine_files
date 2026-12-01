@@ -10,7 +10,7 @@ from pathlib import Path
 from . import audio, audio_sync, compliance, director, prompts, story, variety
 from .docu import DocuRenderer
 
-RES = {"preview": (640, 360, 15), "540p": (960, 540, 30), "720p": (1280, 720, 30), "1080p": (1920, 1072, 30)}
+RES = {"preview": (640, 360, 15), "540p": (960, 540, 30), "720p": (1280, 720, 30), "1080p": (1920, 1080, 30)}
 
 
 def _load(script, plan_path):
