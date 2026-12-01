@@ -54,6 +54,7 @@ def main():
     print(f"[visual-test] {path.name}: {entry['seconds']}s std={m['mean_channel_std']} unique={m['unique_rgb_values']}",flush=True)
    except Exception as exc:
     failures.append(f"steps={steps}, case={case['id']}: {type(exc).__name__}: {exc}"); print(f"[visual-test] ERROR: {failures[-1]}",file=sys.stderr,flush=True)
+ shutil.rmtree(out/"cache",ignore_errors=True)
  if entries: contact_sheet(entries,out/"contact_sheet.jpg")
  pub=[{k:v for k,v in e.items() if k!="path"} for e in entries]
  report={"model":a.model,"device":a.device,"requested_steps":step_list,"generated_images":len(entries),"expected_images":len(step_list)*len(CASES),"status":"FAIL" if failures or len(entries)!=len(step_list)*len(CASES) else "SANITY_PASS_REQUIRES_HUMAN_VISUAL_REVIEW","failures":failures,"images":pub,"review_note":"RGB metrics only detect obviously flat/corrupt outputs. Inspect every PNG for subject accuracy, composition, detail, anatomy, lighting and prompt responsiveness."}
