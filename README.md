@@ -226,17 +226,31 @@ python cinematic_pipeline.py script.txt out.mp4 --resolution 1080p   # direct CL
 - `pipeline/audio.py`: edge-tts narration (synced durations), generative score, SFX, ducked mix, SRT + muxed MP4.
 - Put photos at `media/scene_001.jpg` ... to use Ken-Burns photo plates instead of procedural art.
 
-### 75/25 story-art + concept-card plates
+### 75/25 AI-generated scene plates (no input images required)
 
-`split75.py` builds one editorial plate per source scene: the left 75% is a 4:3 crop of your original scene artwork, and the right 25% is a readable concept sidebar extracted from the scene narration. Both the browser Canvas renderer and the Pillow renderer now consume numbered local plates; browser rendering keeps its camera drift, labels and captions on top of the plate.
+`--split75` automatically generates original scene artwork from the script with the already-cached local Stable Diffusion 1.5 OpenVINO model. You do **not** need to provide any images, browse stock sites, or use a paid API. The left 75% is the generated scene illustration; the right 25% is a readable concept sidebar extracted from that scene's narration. The same final plate is consumed by the browser Canvas or Pillow renderer, with camera movement, labels and captions layered above it.
 
-Place original artwork at `art/scene_001.jpg`, `art/scene_002.png`, etc. Then run the compositor and renderer together:
+Install the optional local inference dependencies once (the model itself must already be present in the Hugging Face cache):
 
 ```powershell
-python cinema.py myscript.txt output.mp4 --style cinematic --split75 --split75-art art --cinematic-res 720p
+python -m pip install -r requirements-neural.txt
 ```
 
-The composite plates and prompts are written into the script's content-addressed `cinema_work/<script>_<id>/split75_plates/` workspace and `art/prompts.txt`. Missing artwork is marked visibly in the plate and still gets a generation prompt. To compose plates separately, run `python split75.py myscript.txt --plan plan.json --art art --out media`, then render with `python cinema.py myscript.txt output.mp4 --style cinematic --media media`. The plan accepts either scene objects (`text` / `narration`) or plain strings.
+Then run directly, without creating an `art` folder or supplying images:
+
+```powershell
+python cinema.py myscript.txt output.mp4 --style cinematic --split75 --cinematic-res 720p
+```
+
+The default is CPU inference at 4 steps to keep generation time down. Increase quality at the cost of time with `--split75-steps 8` or `--split75-steps 12`. The generator resolves a local model snapshot under `models/huggingface`, the standard Hugging Face cache, or the existing `Documents/spec_engine_files_publish/models/huggingface` cache; it runs with local-only loading and never downloads model weights. Source images are cached under `art/scene_NNN.png`, composites and prompts are written under `cinema_work/<script>_<id>/split75_plates/`, and subsequent runs reuse existing scene images. You can optionally supply some of your own plates using `--split75-art path`; only missing numbered scenes are generated.
+
+Standalone generation + composition is also available:
+
+```powershell
+python split75.py myscript.txt --art art --out media --steps 4
+```
+
+That command writes source illustrations to `art/`, composites to `media/`, and prompts to `art/prompts.txt`. It accepts storyboard plans containing either scene objects (`text` / `narration`) or plain strings.
 - Work files (shot plan, story bible, audio) are written to `cinema_work/<script>/`.
 
 ### Deterministic browser frame renderer
