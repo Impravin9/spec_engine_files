@@ -225,6 +225,18 @@ python cinematic_pipeline.py script.txt out.mp4 --resolution 1080p   # direct CL
 - `pipeline/docu.py`: parallax landscapes, rim-lit actors, particles, lower-thirds, karaoke captions, filmic grade, dissolves.
 - `pipeline/audio.py`: edge-tts narration (synced durations), generative score, SFX, ducked mix, SRT + muxed MP4.
 - Put photos at `media/scene_001.jpg` ... to use Ken-Burns photo plates instead of procedural art.
+
+### 75/25 story-art + concept-card plates
+
+`split75.py` builds one editorial plate per source scene: the left 75% is a 4:3 crop of your original scene artwork, and the right 25% is a readable concept sidebar extracted from the scene narration. Both the browser Canvas renderer and the Pillow renderer now consume numbered local plates; browser rendering keeps its camera drift, labels and captions on top of the plate.
+
+Place original artwork at `art/scene_001.jpg`, `art/scene_002.png`, etc. Then run the compositor and renderer together:
+
+```powershell
+python cinema.py myscript.txt output.mp4 --style cinematic --split75 --split75-art art --cinematic-res 720p
+```
+
+The composite plates and prompts are written into the script's content-addressed `cinema_work/<script>_<id>/split75_plates/` workspace and `art/prompts.txt`. Missing artwork is marked visibly in the plate and still gets a generation prompt. To compose plates separately, run `python split75.py myscript.txt --plan plan.json --art art --out media`, then render with `python cinema.py myscript.txt output.mp4 --style cinematic --media media`. The plan accepts either scene objects (`text` / `narration`) or plain strings.
 - Work files (shot plan, story bible, audio) are written to `cinema_work/<script>/`.
 
 ### Deterministic browser frame renderer
