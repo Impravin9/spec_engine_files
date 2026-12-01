@@ -12,6 +12,35 @@ const fs = require("fs"), path = require("path"), { pathToFileURL } = require("u
   const browser = await chromium.launch(opts);
   const page = await browser.newPage({ viewport: { width: +w, height: +h } });
   await page.goto(pathToFileURL(path.join(__dirname, "index.html")).href);
+
+  // Load only the source plates used by this worker's frame range. The browser
+  // stage caches them by the exact shot.plate path and draws them under motion,
+  // labels and captions. Reading here avoids file:// origin restrictions.
+  const frameStart = +start, frameEnd = +end;
+  const seenPlates = new Set();
+  for (const shot of data.shots) {
+    if (!shot.plate || seenPlates.has(shot.plate)) continue;
+    const shotEnd = Number(shot.frame_start || 0) + Number(shot.frames || 0);
+    if (shotEnd <= frameStart || Number(shot.frame_start || 0) >= frameEnd) continue;
+    seenPlates.add(shot.plate);
+
+    const platePath = path.isAbsolute(shot.plate)
+      ? shot.plate
+      : path.resolve(process.cwd(), shot.plate);
+    if (!fs.existsSync(platePath)) {
+      console.warn("[browser] scene plate not found:", platePath);
+      continue;
+    }
+    const ext = path.extname(platePath).toLowerCase();
+    const mime = ({".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".webp":"image/webp"})[ext];
+    if (!mime) {
+      console.warn("[browser] unsupported scene plate format:", platePath);
+      continue;
+    }
+    const source = "data:" + mime + ";base64," + fs.readFileSync(platePath).toString("base64");
+    await page.evaluate(([key, dataUrl]) => window.registerPlate(key, dataUrl), [shot.plate, source]);
+  }
+
   await page.evaluate(([s, W, H, F, id]) => window.initializeStage(s, W, H, F, id),
     [data.shots, +w, +h, +fps, data.production_id]);
   const wm = process.env.CINEMA_WATERMARK, m = Math.round(+oh * 0.025);
