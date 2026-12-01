@@ -10,7 +10,7 @@ python -m pip install -r requirements-cinematic.txt
 winget install Gyan.FFmpeg
 npm install --prefix web_renderer
 npx --prefix web_renderer playwright install chromium
-python cinema.py myscript.txt out.mp4 --style cinematic --cinematic-res preview --max-scenes 3 --spec
+python cinema.py myscript.txt out.mp4 --style cinematic --look archive --cinematic-res preview --max-scenes 3 --spec
 ```
 
 No Node/Chromium yet? Add `--renderer pillow`. Without `edge-tts` or internet the video is rendered silent (no error).
@@ -21,7 +21,7 @@ No Node/Chromium yet? Add `--renderer pillow`. Without `edge-tts` or internet th
 
 - 30 fps, H.264 + AAC stereo 44.1 kHz, `--cinematic-res 1080p` = 1920x1072; voice-forward mix levelled to about -23 LUFS, quiet music bed, light whoosh SFX.
 - One short idea per shot (1.5-2.8 s): wide, medium acting, object close-up, concept slide (cream whiteboard), occasional face close-up.
-- Doodle characters (round white head, thick outline, dot eyes, no nose, stick limbs, mitten hands) dressed from the per-script spec.
+- Archival-documentary collage: aged cartographic paper, layered evidence panels, pinned labels, red route markings, radar/satellite/aircraft/ship diagrams, stamped identifiers and slow camera drift. The original doodle look remains available with `--look cinematic`.
 - Keyword label (serif, top-left) when a new name/place/year is spoken; "?" hook slide; era timeline; subscribe/bell outro.
 - `--watermark logo.png` draws your logo bottom-right on every frame (nothing is drawn without it). `--captions` adds subtitles (off by default).
 - With `--spec`, `cinema_work/<script>_<id>/shot_prompts.md` holds one AI image prompt per shot + character reference prompts + the negative prompt.
@@ -49,7 +49,7 @@ For a zero-paid-service workflow, reuse a storyboard with --plan plan.json, or r
 
 ### Local neural cinematic visuals (Stable Diffusion + Intel OpenVINO)
 
-The cinematic renderer has an **opt-in local neural image-generation backend**. It uses Stable Diffusion 1.5 exported for Intel OpenVINO, generates one original 512x512 keyframe per eligible hero scene, caches the images, and composites them through the existing camera, grading, overlays, audio and FFmpeg pipeline. The normal renderer remains unchanged unless `--neural-images` is supplied.
+The archive look is composed locally from original Canvas illustrations and layered graphic elements; it does not download third-party photographs. Add original or licensed local assets under `media/` when photographic plates are required.\n\nThe cinematic renderer has an **opt-in local neural image-generation backend**. It uses Stable Diffusion 1.5 exported for Intel OpenVINO, generates one original 512x512 keyframe per eligible hero scene, caches the images, and composites them through the existing camera, grading, overlays, audio and FFmpeg pipeline. The normal renderer remains unchanged unless `--neural-images` is supplied.
 
 The default model is `echarlaix/stable-diffusion-v1-5-openvino` (CreativeML Open RAIL-M). Its published OpenVINO model files are approximately 4.3 GB. First use requires an internet connection to download the model; subsequent generation runs use the local model cache. See the [model card](https://huggingface.co/echarlaix/stable-diffusion-v1-5-openvino) and [Optimum Intel inference guide](https://huggingface.co/docs/optimum-intel/en/openvino/tutorials/diffusers).
 
@@ -207,7 +207,7 @@ The realistic renderer supports multiple licensed image candidates per scene, a 
 ## Cinematic documentary pipeline (`--style cinematic`)
 
 Story-driven pipeline: **story intelligence -> deterministic frame clock -> visual stage -> PNG frame capture -> FFmpeg -> audio mux -> MP4**.
-The default cinematic renderer uses a local headless Chromium Canvas stage controlled by Playwright with `--look cinematic`. The legacy Pillow renderer remains available with `--renderer pillow` for the Canva/classic looks and local Stable Diffusion/OpenVINO keyframes.
+The default cinematic renderer uses a local headless Chromium Canvas stage controlled by Playwright with `--look archive`. The legacy Pillow renderer remains available with `--renderer pillow` for the Canva/classic looks and local Stable Diffusion/OpenVINO keyframes.
 
 ```
 pip install -r requirements-cinematic.txt
