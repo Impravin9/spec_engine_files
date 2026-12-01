@@ -112,14 +112,14 @@ jobs:
           if (-not (Test-Path $snapshotRoot)) { throw "The previously cached Stable Diffusion OpenVINO model was not found: $snapshotRoot" }
           "MODEL_CACHE=$modelCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Generate three standalone cinematic Titanic images
+      - name: Generate the committed script scene sequence on local OpenVINO
         shell: powershell
-        run: python tools/titanic_visual_preview.py --model-cache "$env:MODEL_CACHE" --device CPU --steps 20 --out titanic-three-scene-preview
+        run: python split75.py myscript.txt --art titanic-script-art --out titanic-script-plates --w 1280 --h 720 --device CPU --steps 20 --model-cache "$env:MODEL_CACHE"
 
-      - name: Publish standalone AI-generated scene images
+      - name: Publish full-frame script scene sequence
         uses: actions/upload-artifact@v4
         with:
-          name: titanic-standalone-scene-images-${{ github.run_number }}
-          path: titanic-three-scene-preview/standalone-16x9/
+          name: script-scene-75-25-${{ github.run_number }}
+          path: titanic-script-plates/
           if-no-files-found: error
           retention-days: 30
