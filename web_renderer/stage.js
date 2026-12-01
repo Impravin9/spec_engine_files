@@ -106,7 +106,12 @@ function drawFigure(id,s,cx,ground,sc,t,idx,opts={}){const u=U()*sc*(id.height||
  else if(id.accessory===2&&dressed){ctx.strokeStyle=id.accent;ctx.lineWidth=lw(7);ctx.beginPath();ctx.moveTo(-r*.5,headY+r*1.05);ctx.lineTo(r*.5,headY+r*1.05);ctx.stroke()}
  else if(id.accessory===3&&dressed){line(-20*u,shY,18*u,hipY,5,id.accent)}
  hat(id,headY,r);ctx.restore();if(!opts.noEmote)emote(s,cx+0,headY,r*flip,t);return {headY,r}}
-function propNames(s){return iconsFor(s.text)}
+function propNames(s){
+ const alias={plant:"leaf",tool:"gear",train:"engine",building:"house",food:"leaf",money:"book"};
+ const directed=(s.visual_objects||[]).map(x=>alias[x]||x)
+  .filter(x=>["engine","car","flame","leaf","ship","iceberg","house","bottle","book","gear"].includes(x));
+ return [...new Set([...directed,...iconsFor(s.text)])]
+}
 
 // ---------- special beats ----------
 const ERAS=[["Stone Age",{coat:"#8a5a36",hair:"#3a2a20",hairStyle:3,hat:0,robe:0,accent:"#c9a36a",height:1,build:1,beard:1,accessory:0,seed:1}],["Ancient",{coat:"#f2ead8",hair:"#4b3024",hairStyle:0,hat:0,robe:1,accent:"#c9503a",height:1,build:1,beard:0,accessory:0,seed:2}],["Medieval",{coat:"#3f7a45",hair:"#9a7446",hairStyle:1,hat:1,hatColor:"#6a3f2a",robe:0,accent:"#8b4a3a",height:1,build:1,beard:1,accessory:3,seed:3}],["Industrial",{coat:"#2e3748",hair:"#201a1a",hairStyle:0,hat:2,hatColor:"#222",robe:0,accent:"#c9a36a",height:1,build:1,beard:1,accessory:0,seed:4}],["Today",{coat:"#8a8f98",hair:"#4b3024",hairStyle:0,hat:0,robe:0,accent:"#e0a020",height:1,build:1,beard:0,accessory:1,seed:5}]];
