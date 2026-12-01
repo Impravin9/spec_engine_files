@@ -2,13 +2,13 @@ import unittest
 
 from pipeline.art_direction import classify_visual, visual_direction
 from pipeline.story import analyze
-from pipeline.director import retime
+from pipeline.director import build_shots, retime
 
 
 class SceneArtDirectionTests(unittest.TestCase):
     def test_object_scene_does_not_inherit_previous_character(self):
         scenes, bible = analyze([
-            {"text": "Amelia Earhart walked toward the aircraft."},
+            {"text": "Captain Amelia Earhart walked toward the aircraft."},
             {"text": "The aircraft crossed the ocean at night."},
         ])
         self.assertTrue(scenes[0]["characters"])
@@ -30,6 +30,16 @@ class SceneArtDirectionTests(unittest.TestCase):
     def test_character_instruction_is_absent_when_not_needed(self):
         direction = visual_direction("A satellite transmitted a signal", "satellite", "object", False)
         self.assertIn("no people", direction)
+
+    def test_director_does_not_assign_a_default_protagonist(self):
+        shots = build_shots(
+            [{"text": "A satellite transmitted a signal", "parent": 0}],
+            {"characters": {}, "locations": []}, "Test", {}, None, ["object"], 1,
+        )
+        self.assertEqual(shots[0]["characters"], [])
+        self.assertEqual(shots[0]["subject"], "")
+        self.assertEqual(shots[0]["visual_type"], "satellite")
+        self.assertIn("no people", shots[0]["visual_direction"])
 
     def test_retime_splits_any_visual_over_four_seconds(self):
         shots = [{"id": 0, "seg": 0, "duration": 2.5, "frame_start": 0, "frames": 75}]
