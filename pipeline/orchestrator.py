@@ -106,7 +106,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
     if look in ("cinematic", "archive"):
         from .visual_profiles import apply_cinematic_story_visuals
         shots = apply_cinematic_story_visuals(shots)
-        log("[cinematic] visual profile: cinematic story scenes")
+        log(f"[cinematic] visual profile: {look} documentary scenes")
     if spec:  # opt-in: per-script master spec -> per-character look drawn by the browser renderer
         from . import spec_engine
         spec_doc = spec_engine.build_spec(title, scenes, bible, production_id, spec_registry or wd.parent / "spec_registry.json")
