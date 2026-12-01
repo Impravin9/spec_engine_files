@@ -33,7 +33,7 @@ def build(spec: dict[str, Any], shots: list[dict[str, Any]]) -> dict[str, Any]:
     out = []
     for s in shots:
         kind, arch = s.get("kind", "story"), s.get("archetype", "medium")
-        names = [n for n in (s.get("characters") or []) if n in cast] or ([s["subject"]] if s.get("subject") in cast else [])
+        names = ([n for n in (s.get("characters") or []) if n in cast] or ([s["subject"]] if s.get("subject") in cast else [])) if s.get("visual_type") == "portrait" else []
         blocks = " ".join(cast[n]["block"] for n in dict.fromkeys(names))
         if kind == "hook":
             body = f"{blocks} Big question mark beside the protagonist, hand on chin, confused. Blank cream whiteboard background."
@@ -50,9 +50,12 @@ def build(spec: dict[str, Any], shots: list[dict[str, Any]]) -> dict[str, Any]:
             body = (f"{blocks} Environment: {ENV.get(s.get('location'), ENV['landscape'])}, {era} era, {region} setting. "
                     f"Action: {s.get('action', 'observe')}, emotion: {s.get('emotion', 'neutral')}, for: \"{s.get('text', '')}\". "
                     f"{_mood(s)}. Detailed painterly cartoon scene, background mode A.")
+        direction = s.get("visual_direction", "")
+        if kind == "story" and direction:
+            body = f"{blocks} {direction}. Narration reference: \\"{s.get('text', '')}\\"."
         prompt = f"{STYLE} {body} Camera: {CAM.get(arch, 'medium acting shot')}, eye level. 16:9, no text, no logos, no watermark."
         out.append({"shot": s["id"], "kind": kind, "start": round(s.get("start", 0), 2), "label": s.get("label", ""),
-                    "text": s.get("text", ""), "prompt": prompt, "negative": NEGATIVE})
+                    "text": s.get("text", ""), "visual_type": s.get("visual_type", ""), "visual_direction": direction, "prompt": prompt, "negative": NEGATIVE})
     refs = [{"name": n, "prompt": f"{STYLE} {c['block']} Full body, neutral pose, blank cream background. 16:9, no text, no logos, no watermark.",
              "negative": NEGATIVE} for n, c in cast.items() if "alias_of" not in c]
     return {"title": spec.get("title"), "references": refs, "shots": out}
