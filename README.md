@@ -2,6 +2,20 @@
 
 A Python-based hybrid cinema pipeline with an offline procedural animation backend by default, plus separate LEGO and legacy realistic documentary renderers.
 
+
+## Setup (cinematic + spec, the default working path)
+
+```
+python -m pip install -r requirements-cinematic.txt
+winget install Gyan.FFmpeg
+npm install --prefix web_renderer
+npx --prefix web_renderer playwright install chromium
+python cinema.py myscript.txt out.mp4 --style cinematic --cinematic-res preview --max-scenes 3 --spec
+```
+
+No Node/Chromium yet? Add `--renderer pillow`. Without `edge-tts` or internet the video is rendered silent (no error).
+`--style animation|lego|realistic` are compatibility shims that render through the cinematic engine.
+
 ## Current architecture
 
 - `cinema.py`: unified command-line entry point and renderer selection.

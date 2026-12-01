@@ -1,0 +1,7 @@
+{
+  "name": "cinema-web-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deterministic Canvas frame renderer driven by Playwright",
+  "dependencies": { "playwright": "^1.48.0" }
+}

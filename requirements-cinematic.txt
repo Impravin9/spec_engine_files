@@ -1,0 +1,5 @@
+numpy
+Pillow
+edge-tts
+# optional word-level caption sync (falls back to proportional timing without it):
+# faster-whisper

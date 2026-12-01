@@ -1,1 +1,10 @@
-AiCinemaTokenOneTime.txt
+__pycache__/
+*.pyc
+node_modules/
+cinema_work/
+models/
+assets/
+cache/
+*.mp4
+output*.mp4
+spec_out/

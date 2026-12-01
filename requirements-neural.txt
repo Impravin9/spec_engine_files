@@ -1,0 +1,5 @@
+optimum[openvino,diffusers]
+openvino
+diffusers
+transformers
+torch

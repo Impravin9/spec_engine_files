@@ -1,0 +1,29 @@
+// Usage: node render.js <shotplan.json> <out.mp4> <start> <end> <w> <h> <outW> <outH> <fps> <ffmpeg>
+"use strict";
+const { chromium } = require("playwright");
+const { spawn } = require("child_process");
+const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url");
+
+(async () => {
+  const [plan, out, start, end, w, h, ow, oh, fps, ffmpeg] = process.argv.slice(2);
+  const data = JSON.parse(fs.readFileSync(plan, "utf8"));
+  const opts = { headless: true };
+  if (process.env.CHROMIUM_PATH) opts.executablePath = process.env.CHROMIUM_PATH;
+  const browser = await chromium.launch(opts);
+  const page = await browser.newPage({ viewport: { width: +w, height: +h } });
+  await page.goto(pathToFileURL(path.join(__dirname, "index.html")).href);
+  await page.evaluate(([s, W, H, F, id]) => window.initializeStage(s, W, H, F, id),
+    [data.shots, +w, +h, +fps, data.production_id]);
+  const ff = spawn(ffmpeg, ["-y", "-f", "image2pipe", "-c:v", "png", "-framerate", String(fps), "-i", "-",
+    "-vf", `scale=${ow}:${oh}:flags=lanczos`, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+    "-pix_fmt", "yuv420p", "-r", String(fps), out], { stdio: ["pipe", "ignore", "inherit"] });
+  const done = new Promise((res, rej) => { ff.on("close", c => c ? rej(new Error("ffmpeg exit " + c)) : res()); ff.on("error", rej); });
+  done.catch(() => {});
+  for (let f = +start; f < +end; f++) {
+    const b64 = await page.evaluate(i => { window.setFrame(i); return document.getElementById("stage").toDataURL("image/png").split(",")[1]; }, f);
+    if (!ff.stdin.write(Buffer.from(b64, "base64"))) await new Promise(r => ff.stdin.once("drain", r));
+  }
+  ff.stdin.end();
+  await done;
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });
