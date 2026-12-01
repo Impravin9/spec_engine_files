@@ -35,7 +35,7 @@ def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, sile
     if renderer == "browser" and look not in ("cinematic", "archive"):
         raise ValueError("The browser renderer supports --look archive or cinematic. Use --renderer pillow for canva/classic looks.")
     if look not in ("canva", "classic", "cinematic", "archive"):
-        raise ValueError("Unsupported visual look. Choose canva, classic, or cinematic.")
+        raise ValueError("Unsupported visual look. Choose archive, cinematic, canva, or classic.")
     if neural_images and look == "canva":
         raise ValueError("--neural-images requires --look cinematic or --look classic; Canva rendering is unchanged.")
     if neural_images and renderer == "browser":
