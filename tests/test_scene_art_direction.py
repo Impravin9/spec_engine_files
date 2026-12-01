@@ -1,0 +1,43 @@
+import unittest
+
+from pipeline.art_direction import classify_visual, visual_direction
+from pipeline.story import analyze
+from pipeline.director import retime
+
+
+class SceneArtDirectionTests(unittest.TestCase):
+    def test_object_scene_does_not_inherit_previous_character(self):
+        scenes, bible = analyze([
+            {"text": "Amelia Earhart walked toward the aircraft."},
+            {"text": "The aircraft crossed the ocean at night."},
+        ])
+        self.assertTrue(scenes[0]["characters"])
+        self.assertEqual(scenes[1]["characters"], [])
+
+    def test_pronoun_keeps_character_when_scene_is_person_led(self):
+        scenes, _ = analyze([
+            {"text": "Captain Amelia Earhart entered the hangar."},
+            {"text": "She examined the damaged engine."},
+        ])
+        self.assertTrue(scenes[1]["characters"])
+
+    def test_visual_subjects_are_specific(self):
+        self.assertEqual(classify_visual("A satellite transmitted a signal"), "satellite")
+        self.assertEqual(classify_visual("A handwritten letter revealed the truth"), "document")
+        self.assertEqual(classify_visual("The aircraft climbed through clouds"), "aircraft")
+        self.assertEqual(classify_visual("The forest recovered after the fire"), "nature")
+
+    def test_character_instruction_is_absent_when_not_needed(self):
+        direction = visual_direction("A satellite transmitted a signal", "satellite", "object", False)
+        self.assertIn("no people", direction)
+
+    def test_retime_splits_any_visual_over_four_seconds(self):
+        shots = [{"id": 0, "seg": 0, "duration": 2.5, "frame_start": 0, "frames": 75}]
+        result = retime(shots, {0: 9.2}, 30)
+        self.assertEqual(len(result), 3)
+        self.assertLessEqual(max(x["duration"] for x in result), 4.0)
+        self.assertEqual(result[-1]["frame_start"] + result[-1]["frames"], 276)
+
+
+if __unit__ == "__main__":
+    unittest.main()
