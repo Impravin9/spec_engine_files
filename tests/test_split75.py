@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from pipeline.split75 import _model_snapshot, generate_missing_art, load_scenes, render_plates
+from pipeline.split75 import _model_snapshot, _scene_prompt, generate_missing_art, load_scenes, render_plates
 from pipeline.director import build_shots
 
 
@@ -112,6 +112,25 @@ class Split75Tests(unittest.TestCase):
             self.assertEqual(by_path, str(snapshot.resolve()))
             self.assertEqual(explicit_cache, cache.resolve())
 
+    def test_scene_prompt_respects_tokenizer_limit(self):
+        from types import SimpleNamespace
+
+        class FakeTokenizer:
+            model_max_length = 30
+
+            def __call__(self, text, add_special_tokens=False):
+                return SimpleNamespace(input_ids=text.split())
+
+            def decode(self, tokens, skip_special_tokens=True):
+                return " ".join(tokens)
+
+        tokenizer = FakeTokenizer()
+        prompt = _scene_prompt("Titanic " * 100, tokenizer)
+        token_count = len(tokenizer(prompt, add_special_tokens=False).input_ids) + 2
+        self.assertLessEqual(token_count, tokenizer.model_max_length)
+        self.assertIn("Titanic", prompt)
+        self.assertIn("No text", prompt)
+
     def test_auto_generation_loads_pipeline_once_and_caches_each_scene(self):
         import sys
         import types
@@ -132,10 +151,16 @@ class Split75Tests(unittest.TestCase):
                 return types.SimpleNamespace(images=[Image.new("RGB", (512, 512), (30, 90, 140))])
 
         fake = FakePipeline()
+        load_calls = []
         fake_optimum = types.ModuleType("optimum")
         fake_intel = types.ModuleType("optimum.intel")
+
+        def fake_from_pretrained(*args, **kwargs):
+            load_calls.append((args, kwargs))
+            return fake
+
         fake_intel.OVStableDiffusionPipeline = types.SimpleNamespace(
-            from_pretrained=lambda *args, **kwargs: fake
+            from_pretrained=fake_from_pretrained
         )
         fake_optimum.intel = fake_intel
 
@@ -169,6 +194,8 @@ class Split75Tests(unittest.TestCase):
 
             self.assertEqual(len(generated), 2)
             self.assertEqual(len(fake.calls), 2)
+            self.assertTrue(load_calls[0][1]["local_files_only"])
+            self.assertNotIn("cache_dir", load_calls[0][1])
             self.assertEqual(len([x for x in fake.prepared if x[0] == "compile"]), 1)
             self.assertTrue((art / "scene_001.png").is_file())
             self.assertTrue((art / "scene_002.png").is_file())
