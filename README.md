@@ -226,32 +226,34 @@ python cinematic_pipeline.py script.txt out.mp4 --resolution 1080p   # direct CL
 - `pipeline/audio.py`: edge-tts narration (synced durations), generative score, SFX, ducked mix, SRT + muxed MP4.
 - Put photos at `media/scene_001.jpg` ... to use Ken-Burns photo plates instead of procedural art.
 
-### 75/25 AI-generated scene plates (no input images required)
+### Video-wide 75/25 AI scene sequence (no input images required)
 
-`--split75` automatically generates original scene artwork from the script with the already-cached local Stable Diffusion 1.5 OpenVINO model. You do **not** need to provide any images, browse stock sites, or use a paid API. The left 75% is the generated scene illustration; the right 25% is a readable concept sidebar extracted from that scene's narration. The same final plate is consumed by the browser Canvas or Pillow renderer, with camera movement, labels and captions layered above it.
+`--split75` means a ratio across the **whole video**, never a 75/25 split inside an image:
+- About 75% of scenes are independent, full-frame AI-generated story illustrations.
+- About 25% are full-frame explanatory concept cards, distributed through the story.
+- Every output remains a 16:9 scene plate. There is no sidebar or split-screen layout.
 
-Install the optional local inference dependencies once (the model itself must already be present in the Hugging Face cache):
+The scene sequence is derived from the supplied script or storyboard plan. Local Stable Diffusion 1.5 + OpenVINO generates original artwork for story scenes; explanatory scenes are composed locally from their narration. No stock photos, image websites, or paid generation APIs are used.
+
+Install the optional local inference dependencies once (the model must already be present in the Hugging Face cache):
 
 ```powershell
 python -m pip install -r requirements-neural.txt
 ```
 
-Then run directly, without creating an `art` folder or supplying images:
+Run the complete pipeline:
 
 ```powershell
-python cinema.py myscript.txt output.mp4 --style cinematic --split75 --cinematic-res 720p
+python cinema.py myscript.txt output.mp4 --style cinematic --look cinematic --renderer pillow --split75 --split75-steps 20 --cinematic-res 720p
 ```
 
-The default is CPU inference at 12 steps for a more complete image than a 4-step smoke test. Increase detail with `--split75-steps 16` or `--split75-steps 20`; lower it only for quick tests. The generator resolves a local model snapshot under `models/huggingface`, the standard Hugging Face cache, or the existing `Documents/spec_engine_files_publish/models/huggingface` cache; it runs with local-only loading and never downloads model weights. Generated source images are cached under `cinema_work/<script>_<id>/split75_source_art/`, composites and prompts under `cinema_work/<script>_<id>/split75_plates/`, and subsequent runs reuse existing scene images. You can optionally supply some of your own images using `--split75-art path`; only missing numbered scenes are generated.
-
-Standalone generation + composition is also available:
+Or prepare the numbered scene plates only:
 
 ```powershell
-python split75.py myscript.txt --art art --out media --steps 12
+python split75.py myscript.txt --art art --out media --steps 20
 ```
 
-That command writes source illustrations to `art/`, composites to `media/`, and prompts to `art/prompts.txt`. It accepts storyboard plans containing either scene objects (`text` / `narration`) or plain strings.
-- Work files (shot plan, story bible, audio) are written to `cinema_work/<script>/`.
+Generated images are cached as `art/scene_NNN.png`; final full-frame scene plates are `media/scene_NNN.jpg`. Existing numbered art is reused, so reruns generate only missing scenes. The model loads locally with network downloads disabled. Stable Diffusion 1.5 on an Intel CPU is a constrained baseline: generation can be slow, image quality and exact character continuity are not guaranteed, and this is not a claim of photorealistic output.
 
 ### Deterministic browser frame renderer
 
