@@ -361,8 +361,14 @@ def generate_missing_art(
         )
         if device != "CPU":
             pipe.to(device)
-        pipe.reshape(batch_size=1, height=512, width=512, num_images_per_prompt=1)
-        pipe.compile()
+        try:
+            pipe.reshape(batch_size=1, height=512, width=512, num_images_per_prompt=1)
+            pipe.compile()
+            log("[split75] OpenVINO static 512x512 compilation ready")
+        except Exception as exc:
+            # The model has already been proven to run with dynamic shapes on
+            # this machine. Keep that working path if static compilation fails.
+            log(f"[split75] static compilation unavailable; using dynamic inference ({type(exc).__name__}: {exc})")
     except Exception as exc:
         raise RuntimeError(
             f"Could not prepare the local OpenVINO model ({type(exc).__name__}: {exc}). "
