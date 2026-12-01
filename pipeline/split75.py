@@ -256,7 +256,7 @@ def _model_snapshot(model: str, model_cache_dir: str | Path) -> tuple[str, Path]
     direct = Path(model).expanduser()
     if direct.is_dir() and (direct / "model_index.json").is_file():
         # If the user supplied a snapshot path, pass its actual HF cache root too.
-        if direct.parent.name == "snapshots" and direct.parent.parent.name == model_key:
+        if direct.parent.name == "snapshots" and direct.parent.parent.name.startswith("models--"):
             cache_root = direct.parent.parent.parent
         else:
             cache_root = Path(model_cache_dir).expanduser()
