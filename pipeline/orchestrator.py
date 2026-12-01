@@ -27,7 +27,7 @@ def _load(script, plan_path):
 
 def run(script, out, *, plan_path=None, resolution="720p", max_scenes=None, silent=False, tts=True,
         voice="en-US-AndrewMultilingualNeural", rate="+0%", workdir=None, nomusic=False, musicvol=.35,
-        media="media", seed=None, whisper_model="base", history=None, look="archive", log=print,
+        media="media", seed=None, whisper_model="base", history=None, look="cinematic", log=print,
         neural_images=False, neural_cache_dir=None, neural_model="echarlaix/stable-diffusion-v1-5-openvino",
         neural_device="CPU", neural_steps=16, model_cache_dir="models/huggingface", renderer="pillow", spec=False, spec_registry=None, captions=False, watermark=None):
     if renderer not in ("browser", "pillow"):
