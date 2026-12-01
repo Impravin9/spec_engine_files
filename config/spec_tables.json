@@ -1,0 +1,1026 @@
+{
+ "colors": {
+  "green": "#3f6f4a",
+  "maroon": "#7a2f3b",
+  "navy": "#26385f",
+  "mustard": "#c19a3b",
+  "teal": "#2f7f84",
+  "brick red": "#a0453a",
+  "purple": "#6b4a8c",
+  "olive": "#6b7340",
+  "orange": "#cf7a3a",
+  "slate blue": "#56688a",
+  "charcoal": "#3a3d44",
+  "cream": "#d8cdb0",
+  "brown": "#6b4a35",
+  "white": "#e8e6df",
+  "grey": "#7b7f86"
+ },
+ "skins": [
+  [
+   "fair",
+   "#f1d3b5"
+  ],
+  [
+   "light tan",
+   "#e3b58f"
+  ],
+  [
+   "tan",
+   "#cf9a6e"
+  ],
+  [
+   "brown",
+   "#b97d52"
+  ],
+  [
+   "dark brown",
+   "#8d5a3a"
+  ],
+  [
+   "deep brown",
+   "#6a4029"
+  ]
+ ],
+ "hairs": [
+  [
+   "black",
+   "#201a1a"
+  ],
+  [
+   "dark brown",
+   "#4b3024"
+  ],
+  [
+   "light brown",
+   "#9a7446"
+  ],
+  [
+   "charcoal",
+   "#252b32"
+  ],
+  [
+   "blond",
+   "#b7a17c"
+  ],
+  [
+   "auburn",
+   "#7a3b25"
+  ],
+  [
+   "grey",
+   "#8b8b8f"
+  ]
+ ],
+ "hair_styles": {
+  "m": [
+   0,
+   1
+  ],
+  "f": [
+   1,
+   2,
+   3
+  ]
+ },
+ "hair_style_text": [
+  "short cropped hair",
+  "side-swept hair",
+  "tied-back hair",
+  "tied-back hair"
+ ],
+ "hat_text": [
+  "no hat",
+  "flat cap",
+  "top hat",
+  "brimmed hat",
+  "wool hat with ear flaps",
+  "headscarf"
+ ],
+ "dark": "\\b(?:death|died|dies|war|disease\\w*|addict\\w*|poverty|crime\\w*|sick\\w*|famine|plague|crash\\w*|ruin\\w*|grave|graves|overdose\\w*|suffer\\w*|collapse\\w*|tragic\\w*|tragedy|disaster\\w*|sank|sinking|drown\\w*|loss|lost|victims?|danger\\w*|killed|destroy\\w*|fear\\w*|panic|deadly|banned|illegal)\\b",
+ "warm": "\\b(?:discover\\w*|invent\\w*|success\\w*|joy\\w*|celebrat\\w*|harvest|festival|triumph\\w*|dream\\w*|gift|delighted|hope\\w*|miracle|wonder\\w*)\\b",
+ "eras": [
+  {
+   "name": "prehistoric",
+   "from": -10000000,
+   "to": -3000,
+   "keywords": "prehistoric|stone age|ice age|hunter-gatherers?|foragers?|caves?|tribes?|early humans?",
+   "coats": [
+    "brown",
+    "olive",
+    "charcoal"
+   ],
+   "hats": {
+    "m": [
+     0
+    ],
+    "f": [
+     0
+    ]
+   },
+   "robe": {
+    "m": 0.0,
+    "f": 0.0
+   },
+   "outfits": {
+    "m": [
+     "ragged fur tunic",
+     "hide cloak"
+    ],
+    "f": [
+     "fur wrap dress",
+     "hide cloak with grass belt"
+    ]
+   },
+   "palette": "earth brown, ochre, sky blue"
+  },
+  {
+   "name": "ancient",
+   "from": -3000,
+   "to": 500,
+   "keywords": "ancient|pharaohs?|romans?|greeks?|babylon\\w*|sumer\\w*|temples?|bronze age",
+   "coats": [
+    "cream",
+    "white",
+    "brick red",
+    "teal"
+   ],
+   "hats": {
+    "m": [
+     0,
+     0,
+     5
+    ],
+    "f": [
+     0,
+     5
+    ]
+   },
+   "robe": {
+    "m": 0.6,
+    "f": 1.0
+   },
+   "outfits": {
+    "m": [
+     "linen tunic",
+     "toga",
+     "wool robe"
+    ],
+    "f": [
+     "linen gown",
+     "draped stola",
+     "wool robe with sash"
+    ]
+   },
+   "palette": "sand, terracotta, white"
+  },
+  {
+   "name": "medieval",
+   "from": 500,
+   "to": 1500,
+   "keywords": "medieval|knights?|castles?|monks?|feudal|crusades?|middle ages",
+   "coats": [
+    "brown",
+    "green",
+    "maroon",
+    "slate blue"
+   ],
+   "hats": {
+    "m": [
+     0,
+     1,
+     5
+    ],
+    "f": [
+     5,
+     5,
+     0
+    ]
+   },
+   "robe": {
+    "m": 0.4,
+    "f": 1.0
+   },
+   "outfits": {
+    "m": [
+     "tunic and hood",
+     "leather jerkin",
+     "wool tunic with belt"
+    ],
+    "f": [
+     "long wool dress and veil",
+     "laced kirtle",
+     "hooded cloak dress"
+    ]
+   },
+   "palette": "stone grey, deep red, forest green"
+  },
+  {
+   "name": "early_modern",
+   "from": 1500,
+   "to": 1800,
+   "keywords": "renaissance|colonial|pirates?|conquistadors?|explorers?|enlightenment",
+   "coats": [
+    "navy",
+    "maroon",
+    "mustard",
+    "olive"
+   ],
+   "hats": {
+    "m": [
+     3,
+     1,
+     3
+    ],
+    "f": [
+     0,
+     5
+    ]
+   },
+   "robe": {
+    "m": 0.0,
+    "f": 1.0
+   },
+   "outfits": {
+    "m": [
+     "doublet and breeches",
+     "long coat",
+     "puffed-sleeve shirt and vest"
+    ],
+    "f": [
+     "bodice and long skirt",
+     "ruffled gown",
+     "shawl and long skirt"
+    ]
+   },
+   "palette": "deep blue, gold, warm brown"
+  },
+  {
+   "name": "industrial",
+   "from": 1800,
+   "to": 1914,
+   "keywords": "industrial|victorian|steam|railways?|factor(?:y|ies)",
+   "coats": [
+    "green",
+    "charcoal",
+    "brown",
+    "navy",
+    "maroon"
+   ],
+   "hats": {
+    "m": [
+     2,
+     1,
+     3
+    ],
+    "f": [
+     3,
+     5,
+     0
+    ]
+   },
+   "robe": {
+    "m": 0.0,
+    "f": 1.0
+   },
+   "outfits": {
+    "m": [
+     "frock coat",
+     "waistcoat and trousers",
+     "long coat"
+    ],
+    "f": [
+     "long dress",
+     "high-collar dress",
+     "apron dress and shawl"
+    ]
+   },
+   "palette": "soot grey, brick red, muted green"
+  },
+  {
+   "name": "twentieth_century",
+   "from": 1914,
+   "to": 2000,
+   "keywords": "world war|cold war|1920s|1950s|1960s|1970s|1980s",
+   "coats": [
+    "charcoal",
+    "brown",
+    "teal",
+    "mustard",
+    "navy"
+   ],
+   "hats": {
+    "m": [
+     3,
+     1,
+     0
+    ],
+    "f": [
+     0,
+     3
+    ]
+   },
+   "robe": {
+    "m": 0.0,
+    "f": 0.5
+   },
+   "outfits": {
+    "m": [
+     "trench coat",
+     "work overalls",
+     "suit and tie"
+    ],
+    "f": [
+     "shirt dress",
+     "tailored suit",
+     "work overalls"
+    ]
+   },
+   "palette": "sepia, teal, mustard"
+  },
+  {
+   "name": "modern",
+   "from": 2000,
+   "to": 3000,
+   "keywords": "modern|today|smartphones?|internet|nowadays|21st century",
+   "coats": [
+    "slate blue",
+    "orange",
+    "teal",
+    "grey",
+    "green",
+    "purple"
+   ],
+   "hats": {
+    "m": [
+     0,
+     0,
+     1
+    ],
+    "f": [
+     0
+    ]
+   },
+   "robe": {
+    "m": 0.0,
+    "f": 0.0
+   },
+   "outfits": {
+    "m": [
+     "t-shirt and jeans",
+     "hoodie",
+     "blazer and shirt"
+    ],
+    "f": [
+     "sweater and jeans",
+     "hoodie",
+     "blouse and trousers"
+    ]
+   },
+   "palette": "sky blue, white, warm orange"
+  }
+ ],
+ "regions": [
+  {
+   "name": "andean",
+   "keywords": "andes|andean|peru|peruvian|inca|incas|bolivia|quechua|coca",
+   "hat": 4,
+   "accents": [
+    "brick red",
+    "orange",
+    "teal",
+    "mustard"
+   ],
+   "palette": "ochre, terracotta, snowy grey",
+   "trim": "striped wool poncho trim"
+  },
+  {
+   "name": "german",
+   "keywords": "german|germans|germany|baden|bavaria|mannheim|prussia",
+   "hat": null,
+   "accents": [
+    "green",
+    "brown",
+    "cream"
+   ],
+   "palette": "green, brown, cream",
+   "trim": "folk-style trim"
+  },
+  {
+   "name": "indian",
+   "keywords": "india|indian|ganges|delhi|bengal|mughal|vedic",
+   "hat": null,
+   "accents": [
+    "orange",
+    "mustard",
+    "teal",
+    "maroon"
+   ],
+   "palette": "saffron, teal, gold",
+   "trim": "bright cotton trim"
+  },
+  {
+   "name": "egyptian",
+   "keywords": "egypt|egyptian|egyptians|nile|pharaohs?",
+   "hat": null,
+   "accents": [
+    "mustard",
+    "teal",
+    "white"
+   ],
+   "palette": "sand yellow, turquoise, gold",
+   "trim": "gold collar trim"
+  },
+  {
+   "name": "chinese",
+   "keywords": "china|chinese|dynasty|silk road|beijing",
+   "hat": null,
+   "accents": [
+    "maroon",
+    "mustard",
+    "green"
+   ],
+   "palette": "red, gold, jade green",
+   "trim": "silk sash"
+  },
+  {
+   "name": "middle_eastern",
+   "keywords": "arab|arabs|arabia|arabian|persia|persian|ottoman|baghdad|mesopotamia",
+   "hat": 5,
+   "accents": [
+    "navy",
+    "cream",
+    "mustard"
+   ],
+   "palette": "sand, indigo, white",
+   "trim": "head wrap and sash"
+  },
+  {
+   "name": "british",
+   "keywords": "england|english|london|british|britain|scotland|southampton|belfast|liverpool|edwardian|rms|white star line|ireland|irish|wales|welsh",
+   "hat": null,
+   "accents": [
+    "maroon",
+    "green",
+    "slate blue"
+   ],
+   "palette": "grey, brick red, green",
+   "trim": "period trim"
+  },
+  {
+   "name": "american",
+   "keywords": "america|american|americans|united states|new york|texas|california",
+   "hat": null,
+   "accents": [
+    "navy",
+    "brick red",
+    "cream"
+   ],
+   "palette": "blue, brown, white",
+   "trim": "period trim"
+  },
+  {
+   "name": "japanese",
+   "keywords": "japan|japanese|samurai|edo|tokyo",
+   "hat": null,
+   "accents": [
+    "navy",
+    "maroon",
+    "cream"
+   ],
+   "palette": "indigo, cherry pink, cream",
+   "trim": "wide sash"
+  },
+  {
+   "name": "african",
+   "keywords": "africa|african|sahara|kenya|ethiopia|nigeria",
+   "hat": null,
+   "accents": [
+    "orange",
+    "green",
+    "mustard",
+    "brick red"
+   ],
+   "palette": "earth red, green, gold",
+   "trim": "patterned cloth trim"
+  },
+  {
+   "name": "mediterranean",
+   "keywords": "greece|greek|greeks|rome|roman|romans|athens|italy|italian|mediterranean",
+   "hat": null,
+   "accents": [
+    "teal",
+    "cream",
+    "brick red"
+   ],
+   "palette": "white, sea blue, terracotta",
+   "trim": "draped cloth trim"
+  },
+  {
+   "name": "mexican",
+   "keywords": "mexico|mexican|aztec|aztecs|maya|mayan",
+   "hat": null,
+   "accents": [
+    "teal",
+    "orange",
+    "green"
+   ],
+   "palette": "jade green, orange, turquoise",
+   "trim": "woven trim"
+  },
+  {
+   "name": "russian",
+   "keywords": "russia|russian|siberia|moscow|soviet",
+   "hat": 5,
+   "accents": [
+    "maroon",
+    "cream",
+    "grey"
+   ],
+   "palette": "snow white, deep red, grey",
+   "trim": "fur trim"
+  },
+  {
+   "name": "french",
+   "keywords": "france|french|paris",
+   "hat": null,
+   "accents": [
+    "slate blue",
+    "cream",
+    "maroon"
+   ],
+   "palette": "cream, slate blue, rose",
+   "trim": "ribbon trim"
+  }
+ ],
+ "roles": {
+  "pharmacist": {
+   "outfit": "white apron and grey vest",
+   "prop": "glass bottle",
+   "coat": "white"
+  },
+  "chemist": {
+   "outfit": "lab coat",
+   "prop": "glass flask",
+   "coat": "white"
+  },
+  "doctor": {
+   "outfit": "white coat",
+   "prop": "stethoscope",
+   "coat": "white"
+  },
+  "nurse": {
+   "outfit": "white uniform",
+   "prop": "clipboard",
+   "coat": "white",
+   "gender": "f"
+  },
+  "king": {
+   "outfit": "royal robe and cape",
+   "prop": "gold crown",
+   "coat": "maroon",
+   "robe": true,
+   "gender": "m"
+  },
+  "queen": {
+   "outfit": "royal gown",
+   "prop": "gold crown",
+   "coat": "purple",
+   "robe": true,
+   "gender": "f"
+  },
+  "emperor": {
+   "outfit": "ornate robe",
+   "prop": "gold crown",
+   "coat": "maroon",
+   "robe": true,
+   "gender": "m"
+  },
+  "soldier": {
+   "outfit": "plain uniform",
+   "prop": "spear",
+   "coat": "olive",
+   "robe": false
+  },
+  "farmer": {
+   "outfit": "work shirt",
+   "prop": "hoe",
+   "hat": 3,
+   "robe": false
+  },
+  "merchant": {
+   "outfit": "long coat",
+   "prop": "coin purse",
+   "robe": false
+  },
+  "priest": {
+   "outfit": "long robe",
+   "prop": "prayer book",
+   "coat": "charcoal",
+   "robe": true
+  },
+  "monk": {
+   "outfit": "brown habit",
+   "prop": "prayer beads",
+   "coat": "brown",
+   "robe": true,
+   "gender": "m"
+  },
+  "sailor": {
+   "outfit": "striped shirt",
+   "prop": "coiled rope",
+   "hat": 1,
+   "robe": false
+  },
+  "scientist": {
+   "outfit": "lab coat",
+   "prop": "glass flask",
+   "coat": "white",
+   "robe": false
+  },
+  "teacher": {
+   "outfit": "vest and tie",
+   "prop": "book",
+   "robe": false
+  },
+  "blacksmith": {
+   "outfit": "leather apron",
+   "prop": "hammer",
+   "coat": "brown",
+   "hat": 0,
+   "robe": false
+  },
+  "miner": {
+   "outfit": "work overalls and helmet",
+   "prop": "pickaxe",
+   "coat": "grey",
+   "robe": false
+  },
+  "cobbler": {
+   "outfit": "brown apron",
+   "prop": "shoe",
+   "coat": "brown",
+   "hat": 1,
+   "robe": false
+  },
+  "shopkeeper": {
+   "outfit": "apron",
+   "prop": "ledger",
+   "robe": false
+  },
+  "baker": {
+   "outfit": "white apron",
+   "prop": "bread loaf",
+   "coat": "white",
+   "robe": false
+  },
+  "fisherman": {
+   "outfit": "rain jacket",
+   "prop": "fishing rod",
+   "coat": "slate blue",
+   "hat": 1,
+   "robe": false
+  },
+  "shepherd": {
+   "outfit": "wool cloak",
+   "prop": "wooden staff",
+   "coat": "brown"
+  },
+  "engineer": {
+   "outfit": "overalls",
+   "prop": "blueprint",
+   "coat": "slate blue",
+   "robe": false
+  },
+  "mechanic": {
+   "outfit": "work overalls",
+   "prop": "wrench",
+   "coat": "slate blue",
+   "robe": false
+  },
+  "inventor": {
+   "outfit": "waistcoat and goggles",
+   "prop": "small gadget",
+   "robe": false
+  },
+  "explorer": {
+   "outfit": "long coat",
+   "prop": "rolled map",
+   "hat": 3,
+   "robe": false
+  },
+  "artist": {
+   "outfit": "paint smock",
+   "prop": "paintbrush"
+  },
+  "writer": {
+   "outfit": "waistcoat",
+   "prop": "quill pen",
+   "robe": false
+  },
+  "judge": {
+   "outfit": "black robe",
+   "prop": "gavel",
+   "coat": "charcoal",
+   "robe": true
+  },
+  "lawyer": {
+   "outfit": "dark suit",
+   "prop": "briefcase",
+   "coat": "charcoal",
+   "robe": false
+  },
+  "banker": {
+   "outfit": "suit",
+   "prop": "ledger",
+   "coat": "charcoal",
+   "hat": 2,
+   "robe": false
+  },
+  "chef": {
+   "outfit": "white chef coat",
+   "prop": "ladle",
+   "coat": "white",
+   "robe": false
+  },
+  "guard": {
+   "outfit": "armor vest",
+   "prop": "spear",
+   "coat": "grey",
+   "robe": false
+  },
+  "villager": {
+   "outfit": "simple clothes",
+   "prop": "basket"
+  },
+  "traveler": {
+   "outfit": "travel cloak",
+   "prop": "satchel"
+  },
+  "forager": {
+   "outfit": "ragged fur tunic",
+   "prop": "walking stick",
+   "coat": "brown",
+   "hat": 0,
+   "robe": false
+  },
+  "mother": {
+   "outfit": "long dress and apron",
+   "prop": "basket",
+   "gender": "f"
+  },
+  "father": {
+   "outfit": "work clothes",
+   "prop": "toolbox",
+   "gender": "m"
+  },
+  "wife": {
+   "outfit": "long dress",
+   "prop": "shawl",
+   "gender": "f"
+  },
+  "husband": {
+   "outfit": "work clothes",
+   "prop": "pocket watch",
+   "gender": "m"
+  },
+  "son": {
+   "outfit": "white shirt with suspenders",
+   "prop": "flat cap",
+   "hat": 1,
+   "robe": false,
+   "gender": "m"
+  },
+  "daughter": {
+   "outfit": "simple dress",
+   "prop": "hair ribbon",
+   "gender": "f"
+  },
+  "boy": {
+   "outfit": "shirt and short trousers",
+   "prop": "flat cap",
+   "hat": 1,
+   "robe": false,
+   "gender": "m"
+  },
+  "girl": {
+   "outfit": "simple dress",
+   "prop": "hair ribbon",
+   "gender": "f"
+  },
+  "captain": {
+   "outfit": "long navy coat with brass buttons",
+   "prop": "brass telescope",
+   "coat": "navy",
+   "hat": 1,
+   "robe": false
+  }
+ },
+ "aliases": {
+  "apothecary": "pharmacist",
+  "druggist": "pharmacist",
+  "physician": "doctor",
+  "surgeon": "doctor",
+  "ruler": "king",
+  "monarch": "king",
+  "knight": "soldier",
+  "warrior": "soldier",
+  "peasant": "farmer",
+  "trader": "merchant",
+  "vendor": "merchant",
+  "researcher": "scientist",
+  "professor": "teacher",
+  "shoemaker": "cobbler",
+  "storekeeper": "shopkeeper",
+  "clerk": "shopkeeper",
+  "craftsman": "blacksmith",
+  "smith": "blacksmith",
+  "traveller": "traveler",
+  "wanderer": "traveler",
+  "hunter": "forager",
+  "gatherer": "forager"
+ },
+ "first_names": {
+  "m": [
+   "karl",
+   "albert",
+   "john",
+   "james",
+   "william",
+   "george",
+   "henry",
+   "edward",
+   "charles",
+   "thomas",
+   "robert",
+   "richard",
+   "david",
+   "michael",
+   "peter",
+   "paul",
+   "arjun",
+   "ravi",
+   "raj",
+   "rahul",
+   "amit",
+   "vikram",
+   "ali",
+   "ahmed",
+   "mohammed",
+   "omar",
+   "hassan",
+   "ivan",
+   "jean",
+   "pierre",
+   "carlos",
+   "juan",
+   "jose",
+   "luis",
+   "marco",
+   "giovanni",
+   "hans",
+   "otto",
+   "fritz",
+   "wilhelm",
+   "friedrich",
+   "heinrich",
+   "ludwig",
+   "napoleon",
+   "alexander",
+   "julius",
+   "marcus",
+   "caesar",
+   "abraham",
+   "isaac",
+   "benjamin",
+   "samuel",
+   "joseph",
+   "nikola",
+   "galileo",
+   "leonardo",
+   "christopher",
+   "vasco",
+   "ferdinand",
+   "hernan",
+   "francisco",
+   "pablo",
+   "simon",
+   "noah",
+   "adam",
+   "daniel",
+   "matthew",
+   "andrew",
+   "arthur",
+   "walter",
+   "harold",
+   "frank",
+   "edwin",
+   "louis",
+   "rudolf",
+   "gottlieb",
+   "ernst",
+   "gustav",
+   "wolfgang",
+   "johann",
+   "cyril",
+   "jack",
+   "bruce",
+   "stanley",
+   "lawrence",
+   "frederick",
+   "fred",
+   "bill",
+   "tom",
+   "tim",
+   "ben",
+   "sam",
+   "max",
+   "leo",
+   "oscar",
+   "felix",
+   "hugo",
+   "victor",
+   "vincent",
+   "vernon",
+   "harry",
+   "sidney"
+  ],
+  "f": [
+   "bertha",
+   "mary",
+   "anna",
+   "maria",
+   "elizabeth",
+   "victoria",
+   "catherine",
+   "margaret",
+   "sarah",
+   "emma",
+   "alice",
+   "jane",
+   "charlotte",
+   "helen",
+   "florence",
+   "ada",
+   "marie",
+   "rosa",
+   "sophia",
+   "isabella",
+   "cleopatra",
+   "nefertiti",
+   "priya",
+   "anita",
+   "sita",
+   "lakshmi",
+   "fatima",
+   "aisha",
+   "olga",
+   "ingrid",
+   "greta",
+   "clara",
+   "louise",
+   "laura",
+   "julia",
+   "eleanor",
+   "amelia",
+   "harriet",
+   "grace",
+   "lucy",
+   "ruth",
+   "esther",
+   "rebecca",
+   "rachel",
+   "susan",
+   "diana",
+   "dorothy",
+   "martha",
+   "joan",
+   "anne",
+   "ann",
+   "kate",
+   "eve",
+   "ellen",
+   "edith",
+   "hilda",
+   "frida",
+   "mei",
+   "yuki",
+   "amara",
+   "zainab",
+   "kamala",
+   "indira",
+   "savitri",
+   "molly",
+   "dorothea",
+   "violet",
+   "daisy",
+   "lily",
+   "rose",
+   "nora",
+   "nancy",
+   "betty",
+   "ethel",
+   "gladys"
+  ]
+ }
+}
