@@ -16,7 +16,7 @@ def main(argv=None) -> int:
     ap.add_argument("--rate", default="+0%"); ap.add_argument("--workdir"); ap.add_argument("--nomusic", action="store_true")
     ap.add_argument("--musicvol", type=float, default=.12); ap.add_argument("--media", default="media")
     ap.add_argument("--seed", type=int, help="Fix theme_seed (default: random per run)")
-    ap.add_argument("--look", choices=("canva", "classic", "cinematic"), default="cinematic"); ap.add_argument("--whisper-model", default="base"); ap.add_argument("--history", help="history.json path")
+    ap.add_argument("--look", choices=("canva", "classic", "cinematic", "archive"), default="archive"); ap.add_argument("--whisper-model", default="base"); ap.add_argument("--history", help="history.json path")
     ap.add_argument("--neural-images", action="store_true", help="Generate scene keyframes with local Stable Diffusion + Intel OpenVINO.")
     ap.add_argument("--neural-model", default="echarlaix/stable-diffusion-v1-5-openvino", help="Hugging Face model ID or local OpenVINO model folder.")
     ap.add_argument("--neural-device", choices=("CPU", "GPU"), default="CPU")
