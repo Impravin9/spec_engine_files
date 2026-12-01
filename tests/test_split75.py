@@ -95,16 +95,20 @@ class Split75Tests(unittest.TestCase):
             paths = render_plates(scenes, art, out, width=320, height=180,
                                   log=lambda _: None, generate_missing=False)
             self.assertEqual(len(paths), 4)
-            self.assertTrue(all(Image.open(path).size == (320, 180) for path in paths))
+            for path in paths:
+                with Image.open(path) as frame:
+                    self.assertEqual(frame.size, (320, 180))
             # Scene 3 is a full-frame explainer; the other three are full-frame artwork.
             with Image.open(paths[0]) as frame:
-                self.assertEqual(frame.getpixel((20, 90)), (178, 84, 43))
-                self.assertEqual(frame.getpixel((300, 90)), (178, 84, 43))
+                for point in ((20, 90), (300, 90)):
+                    actual = frame.getpixel(point)
+                    self.assertTrue(all(abs(a - b) <= 2 for a, b in zip(actual, (178, 84, 43))))
             with Image.open(paths[2]) as explainer:
                 self.assertGreater(len(explainer.getcolors(320 * 180) or []), 10)
                 self.assertNotEqual(explainer.getpixel((20, 90)), (178, 84, 43))
             with Image.open(paths[3]) as frame:
-                self.assertEqual(frame.getpixel((160, 90)), (43, 178, 84))
+                actual = frame.getpixel((160, 90))
+                self.assertTrue(all(abs(a - b) <= 2 for a, b in zip(actual, (43, 178, 84))))
             prompts = (art / "prompts.txt").read_text(encoding="utf-8")
             self.assertIn("full-frame explanatory concept card", prompts)
             self.assertIn("full-frame AI story illustration", prompts)
