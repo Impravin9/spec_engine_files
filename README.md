@@ -242,12 +242,12 @@ Then run directly, without creating an `art` folder or supplying images:
 python cinema.py myscript.txt output.mp4 --style cinematic --split75 --cinematic-res 720p
 ```
 
-The default is CPU inference at 4 steps to keep generation time down. Increase quality at the cost of time with `--split75-steps 8` or `--split75-steps 12`. The generator resolves a local model snapshot under `models/huggingface`, the standard Hugging Face cache, or the existing `Documents/spec_engine_files_publish/models/huggingface` cache; it runs with local-only loading and never downloads model weights. Generated source images are cached under `cinema_work/<script>_<id>/split75_source_art/`, composites and prompts under `cinema_work/<script>_<id>/split75_plates/`, and subsequent runs reuse existing scene images. You can optionally supply some of your own images using `--split75-art path`; only missing numbered scenes are generated.
+The default is CPU inference at 12 steps for a more complete image than a 4-step smoke test. Increase detail with `--split75-steps 16` or `--split75-steps 20`; lower it only for quick tests. The generator resolves a local model snapshot under `models/huggingface`, the standard Hugging Face cache, or the existing `Documents/spec_engine_files_publish/models/huggingface` cache; it runs with local-only loading and never downloads model weights. Generated source images are cached under `cinema_work/<script>_<id>/split75_source_art/`, composites and prompts under `cinema_work/<script>_<id>/split75_plates/`, and subsequent runs reuse existing scene images. You can optionally supply some of your own images using `--split75-art path`; only missing numbered scenes are generated.
 
 Standalone generation + composition is also available:
 
 ```powershell
-python split75.py myscript.txt --art art --out media --steps 4
+python split75.py myscript.txt --art art --out media --steps 12
 ```
 
 That command writes source illustrations to `art/`, composites to `media/`, and prompts to `art/prompts.txt`. It accepts storyboard plans containing either scene objects (`text` / `narration`) or plain strings.
