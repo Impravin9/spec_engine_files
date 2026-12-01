@@ -63,7 +63,7 @@ class Split75Tests(unittest.TestCase):
             self.assertTrue((art / "prompts.txt").is_file())
             self.assertIn("scene_001", (art / "prompts.txt").read_text(encoding="utf-8"))
 
-    def test_missing_art_generates_explicit_placeholder_and_prompt(self):
+    def test_placeholder_is_only_used_when_auto_generation_is_disabled(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             art, out = root / "empty-art", root / "plates"
