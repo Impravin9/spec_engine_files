@@ -452,7 +452,7 @@ def render_plates(scenes: Iterable[Any], art_dir: str | Path = "art",
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Compose numbered 16:9 scene plates with 75% story art and a 25% concept-card sidebar."
+        description="Generate original scene art locally with OpenVINO, then compose 75/25 cinematic scene plates."
     )
     parser.add_argument("script", help="Input story/script text file.")
     parser.add_argument("--plan", help="Optional JSON storyboard plan.")
@@ -472,7 +472,7 @@ def main(argv: list[str] | None = None) -> int:
             model=args.model, device=args.device, steps=args.steps,
             model_cache_dir=args.model_cache,
         )
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, RuntimeError, json.JSONDecodeError) as exc:
         parser.error(str(exc))
     return 0
 
