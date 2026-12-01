@@ -78,7 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Compatibility setting; realistic still images come only from free, licence-filtered sources.")
     parser.add_argument("--media", default="media", help="Folder containing numbered local scene images.")
     parser.add_argument("--split75", action="store_true", help="Generate original scene art locally with OpenVINO and compose 75/25 cinematic plates.")
-    parser.add_argument("--split75-art", default="art", help="Folder for generated/reused scene images; leave empty to use art/.")
+    parser.add_argument("--split75-art", help="Optional folder with reusable source images; otherwise cache generated images in cinema_work/.")
     parser.add_argument("--split75-steps", type=int, default=4, help="Local OpenVINO inference steps per missing scene image (4-30).")
     parser.add_argument("--video-dir", default="media/videos", help="Folder containing your own licensed moving clips (scene_001.mp4, etc.).")
     parser.add_argument("--music", default="music", help="Folder containing royalty-free music tracks.")
@@ -159,12 +159,14 @@ def build_renderer_args(args: argparse.Namespace) -> tuple[str, list[str]]:
                     "--media", args.media]
         if args.split75:
             command += [
-                "--split75", "--split75-art", args.split75_art,
+                "--split75",
                 "--split75-steps", str(args.split75_steps),
                 "--neural-model", args.neural_model,
                 "--neural-device", args.neural_device,
                 "--model-cache", args.model_cache,
             ]
+            if args.split75_art:
+                command += ["--split75-art", args.split75_art]
         if args.silent:
             command.append("--silent")
         if args.nomusic:
